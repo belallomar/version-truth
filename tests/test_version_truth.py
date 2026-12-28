@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import contextlib
-import functools
 import io
 import json
 import shutil
@@ -29,7 +28,7 @@ from vt.reports import (  # noqa: E402
     render_plan_md,
     render_verify_md,
 )
-from vt.rules import Rule, evaluate_rule, load_rules, parse_ignore_markers, scrub_dart  # noqa: E402
+from vt.rules import evaluate_rule, load_rules, parse_ignore_markers, scrub_dart  # noqa: E402
 from vt.scanner import scan_project  # noqa: E402
 from vt.versions import Version, constraint_allows, constraint_info  # noqa: E402
 
@@ -577,7 +576,7 @@ class EndToEndTests(unittest.TestCase):
         self.assertTrue(all(f["severity"] == "unavailable" for f in report["findings"]))
         self.assertEqual(report["summary"]["blockers"], 4)
         markdown = render_plan_md(report)
-        self.assertIn("Pin: Flutter 3.16.0" if False else "Pinned: Flutter 3.16.0", markdown)
+        self.assertIn("Pinned: Flutter 3.16.0", markdown)
         self.assertIn("needs Flutter 3.35.0 or newer", markdown)
 
     def test_verify_flow_fix_new_blocker_and_checks(self):
