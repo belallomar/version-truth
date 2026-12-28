@@ -1,0 +1,1046 @@
+{
+  "schema_version": 1,
+  "framework": "flutter",
+  "source_url": "https://docs.flutter.dev/release/breaking-changes.md",
+  "source_title": "Breaking changes and migration guides",
+  "license": "Flutter documentation is CC BY 4.0 (https://docs.flutter.dev/license)",
+  "fetched_at": "2026-12-28T15:57:11Z",
+  "latest_stable": "3.50.0",
+  "releases": [
+    {
+      "version": "1.17.0",
+      "changes": [
+        {
+          "title": "Adding 'linux' and 'windows' to TargetPlatform enum",
+          "url": "https://docs.flutter.dev/release/breaking-changes/target-platform-linux-windows",
+          "guide": "target-platform-linux-windows"
+        },
+        {
+          "title": "Annotations return local position relative to object",
+          "url": "https://docs.flutter.dev/release/breaking-changes/annotations-return-local-position-relative-to-object",
+          "guide": "annotations-return-local-position-relative-to-object"
+        },
+        {
+          "title": "Container color optimization",
+          "url": "https://docs.flutter.dev/release/breaking-changes/container-color",
+          "guide": "container-color"
+        },
+        {
+          "title": "CupertinoTabBar requires Localizations parent",
+          "url": "https://docs.flutter.dev/release/breaking-changes/cupertino-tab-bar-localizations",
+          "guide": "cupertino-tab-bar-localizations"
+        },
+        {
+          "title": "Generic type of ParentDataWidget changed to ParentData",
+          "url": "https://docs.flutter.dev/release/breaking-changes/parent-data-widget-generic-type",
+          "guide": "parent-data-widget-generic-type"
+        },
+        {
+          "title": "ImageCache and ImageProvider changes",
+          "url": "https://docs.flutter.dev/release/breaking-changes/image-cache-and-provider",
+          "guide": "image-cache-and-provider"
+        },
+        {
+          "title": "ImageCache large images",
+          "url": "https://docs.flutter.dev/release/breaking-changes/imagecache-large-images",
+          "guide": "imagecache-large-images"
+        },
+        {
+          "title": "MouseTracker moved to rendering",
+          "url": "https://docs.flutter.dev/release/breaking-changes/mouse-tracker-moved-to-rendering",
+          "guide": "mouse-tracker-moved-to-rendering"
+        },
+        {
+          "title": "MouseTracker no longer attaches annotations",
+          "url": "https://docs.flutter.dev/release/breaking-changes/mouse-tracker-no-longer-attaches-annotations",
+          "guide": "mouse-tracker-no-longer-attaches-annotations"
+        },
+        {
+          "title": "Nullable CupertinoTheme.brightness",
+          "url": "https://docs.flutter.dev/release/breaking-changes/nullable-cupertinothemedata-brightness",
+          "guide": "nullable-cupertinothemedata-brightness"
+        },
+        {
+          "title": "Rebuild optimization for OverlayEntries and Routes",
+          "url": "https://docs.flutter.dev/release/breaking-changes/overlay-entry-rebuilds",
+          "guide": "overlay-entry-rebuilds"
+        },
+        {
+          "title": "Scrollable AlertDialog",
+          "url": "https://docs.flutter.dev/release/breaking-changes/scrollable-alert-dialog",
+          "guide": "scrollable-alert-dialog"
+        },
+        {
+          "title": "TestTextInput state reset",
+          "url": "https://docs.flutter.dev/release/breaking-changes/test-text-input",
+          "guide": "test-text-input"
+        },
+        {
+          "title": "TextInputClient currentTextEditingValue",
+          "url": "https://docs.flutter.dev/release/breaking-changes/text-input-client-current-value",
+          "guide": "text-input-client-current-value"
+        },
+        {
+          "title": "The forgetChild() method must call super",
+          "url": "https://docs.flutter.dev/release/breaking-changes/forgetchild-call-super",
+          "guide": "forgetchild-call-super"
+        },
+        {
+          "title": "The Route and Navigator refactoring",
+          "url": "https://docs.flutter.dev/release/breaking-changes/route-navigator-refactoring",
+          "guide": "route-navigator-refactoring"
+        },
+        {
+          "title": "FloatingActionButton and ThemeData's accent properties",
+          "url": "https://docs.flutter.dev/release/breaking-changes/fab-theme-data-accent-properties",
+          "guide": "fab-theme-data-accent-properties"
+        }
+      ]
+    },
+    {
+      "version": "1.20.0",
+      "changes": [
+        {
+          "title": "Actions API revision",
+          "url": "https://docs.flutter.dev/release/breaking-changes/actions-api-revision",
+          "guide": "actions-api-revision"
+        },
+        {
+          "title": "Adding TextInputClient.currentAutofillScope property",
+          "url": "https://docs.flutter.dev/release/breaking-changes/add-currentAutofillScope-to-TextInputClient",
+          "guide": "add-currentAutofillScope-to-TextInputClient"
+        },
+        {
+          "title": "New Buttons and Button Themes",
+          "url": "https://docs.flutter.dev/release/breaking-changes/buttons",
+          "guide": "buttons"
+        },
+        {
+          "title": "Dialogs' Default BorderRadius",
+          "url": "https://docs.flutter.dev/release/breaking-changes/dialog-border-radius",
+          "guide": "dialog-border-radius"
+        },
+        {
+          "title": "More Strict Assertions in the Navigator and the Hero Controller Scope",
+          "url": "https://docs.flutter.dev/release/breaking-changes/hero-controller-scope",
+          "guide": "hero-controller-scope"
+        },
+        {
+          "title": "The Route Transition record and Transition delegate updates",
+          "url": "https://docs.flutter.dev/release/breaking-changes/route-transition-record-and-transition-delegate",
+          "guide": "route-transition-record-and-transition-delegate"
+        },
+        {
+          "title": "The RenderEditable needs to be laid out before hit testing",
+          "url": "https://docs.flutter.dev/release/breaking-changes/rendereditable-layout-before-hit-test",
+          "guide": "rendereditable-layout-before-hit-test"
+        },
+        {
+          "title": "Reversing the dependency between the scheduler and services layer",
+          "url": "https://docs.flutter.dev/release/breaking-changes/services-scheduler-dependency-reversed",
+          "guide": "services-scheduler-dependency-reversed"
+        },
+        {
+          "title": "Semantics Order of the Overlay Entries in Modal Routes",
+          "url": "https://docs.flutter.dev/release/breaking-changes/modal-router-semantics-order",
+          "guide": "modal-router-semantics-order"
+        },
+        {
+          "title": "showAutocorrectionPromptRect method added to TextInputClient",
+          "url": "https://docs.flutter.dev/release/breaking-changes/add-showAutocorrectionPromptRect",
+          "guide": "add-showAutocorrectionPromptRect"
+        },
+        {
+          "title": "TestWidgetsFlutterBinding.clock",
+          "url": "https://docs.flutter.dev/release/breaking-changes/test-widgets-flutter-binding-clock",
+          "guide": "test-widgets-flutter-binding-clock"
+        },
+        {
+          "title": "TextField requires MaterialLocalizations",
+          "url": "https://docs.flutter.dev/release/breaking-changes/text-field-material-localizations",
+          "guide": "text-field-material-localizations"
+        }
+      ]
+    },
+    {
+      "version": "1.22.0",
+      "changes": [
+        {
+          "title": "Android v1 embedding app and plugin creation deprecation",
+          "url": "https://docs.flutter.dev/release/breaking-changes/android-v1-embedding-create-deprecation",
+          "guide": "android-v1-embedding-create-deprecation"
+        },
+        {
+          "title": "Cupertino icons 1.0.0",
+          "url": "https://docs.flutter.dev/release/breaking-changes/cupertino-icons-1.0.0",
+          "guide": "cupertino-icons-1.0.0"
+        },
+        {
+          "title": "The new Form, FormField auto-validation API",
+          "url": "https://docs.flutter.dev/release/breaking-changes/form-field-autovalidation-api",
+          "guide": "form-field-autovalidation-api"
+        }
+      ]
+    },
+    {
+      "version": "2.0.0",
+      "changes": [
+        {
+          "title": "Added BuildContext parameter to TextEditingController.buildTextSpan",
+          "url": "https://docs.flutter.dev/release/breaking-changes/buildtextspan-buildcontext",
+          "guide": "buildtextspan-buildcontext"
+        },
+        {
+          "title": "Android ActivityControlSurface attachToActivity signature change",
+          "url": "https://docs.flutter.dev/release/breaking-changes/android-activity-control-surface-attach",
+          "guide": "android-activity-control-surface-attach"
+        },
+        {
+          "title": "Android FlutterMain.setIsRunningInRobolectricTest testing API removed",
+          "url": "https://docs.flutter.dev/release/breaking-changes/android-setIsRunningInRobolectricTest-removed",
+          "guide": "android-setIsRunningInRobolectricTest-removed"
+        },
+        {
+          "title": "Clip behavior",
+          "url": "https://docs.flutter.dev/release/breaking-changes/clip-behavior",
+          "guide": "clip-behavior"
+        },
+        {
+          "title": "Deprecated API removed after v1.22",
+          "url": "https://docs.flutter.dev/release/breaking-changes/1-22-deprecations",
+          "guide": "1-22-deprecations"
+        },
+        {
+          "title": "Dry layout support for RenderBox",
+          "url": "https://docs.flutter.dev/release/breaking-changes/renderbox-dry-layout",
+          "guide": "renderbox-dry-layout"
+        },
+        {
+          "title": "Eliminating nullOk Parameters",
+          "url": "https://docs.flutter.dev/release/breaking-changes/eliminating-nullok-parameters",
+          "guide": "eliminating-nullok-parameters"
+        },
+        {
+          "title": "Material Chip button semantics",
+          "url": "https://docs.flutter.dev/release/breaking-changes/material-chip-button-semantics",
+          "guide": "material-chip-button-semantics"
+        },
+        {
+          "title": "SnackBars managed by the ScaffoldMessenger",
+          "url": "https://docs.flutter.dev/release/breaking-changes/scaffold-messenger",
+          "guide": "scaffold-messenger"
+        },
+        {
+          "title": "TextSelectionTheme migration",
+          "url": "https://docs.flutter.dev/release/breaking-changes/text-selection-theme",
+          "guide": "text-selection-theme"
+        },
+        {
+          "title": "Transition of platform channel test interfaces to flutter_test package",
+          "url": "https://docs.flutter.dev/release/breaking-changes/mock-platform-channels",
+          "guide": "mock-platform-channels"
+        },
+        {
+          "title": "Use maxLengthEnforcement instead of maxLengthEnforced",
+          "url": "https://docs.flutter.dev/release/breaking-changes/use-maxLengthEnforcement-instead-of-maxLengthEnforced",
+          "guide": "use-maxLengthEnforcement-instead-of-maxLengthEnforced"
+        }
+      ]
+    },
+    {
+      "version": "2.2.0",
+      "changes": [
+        {
+          "title": "Default Scrollbars on Desktop",
+          "url": "https://docs.flutter.dev/release/breaking-changes/default-desktop-scrollbars",
+          "guide": "default-desktop-scrollbars"
+        }
+      ]
+    },
+    {
+      "version": "2.5.0",
+      "changes": [
+        {
+          "title": "Default drag scrolling devices",
+          "url": "https://docs.flutter.dev/release/breaking-changes/default-scroll-behavior-drag",
+          "guide": "default-scroll-behavior-drag"
+        },
+        {
+          "title": "Deprecated API removed after v2.2",
+          "url": "https://docs.flutter.dev/release/breaking-changes/2-2-deprecations",
+          "guide": "2-2-deprecations"
+        },
+        {
+          "title": "Change the enterText method to move the caret to the end of the input text",
+          "url": "https://docs.flutter.dev/release/breaking-changes/enterText-trailing-caret",
+          "guide": "enterText-trailing-caret"
+        },
+        {
+          "title": "GestureRecognizer cleanup",
+          "url": "https://docs.flutter.dev/release/breaking-changes/gesture-recognizer-add-allowed-pointer",
+          "guide": "gesture-recognizer-add-allowed-pointer"
+        },
+        {
+          "title": "Introducing package:flutter_lints",
+          "url": "https://docs.flutter.dev/release/breaking-changes/flutter-lints-package",
+          "guide": "flutter-lints-package"
+        },
+        {
+          "title": "Replace AnimationSheetBuilder.display with collate",
+          "url": "https://docs.flutter.dev/release/breaking-changes/animation-sheet-builder-display",
+          "guide": "animation-sheet-builder-display"
+        },
+        {
+          "title": "ThemeData's accent properties have been deprecated",
+          "url": "https://docs.flutter.dev/release/breaking-changes/theme-data-accent-properties",
+          "guide": "theme-data-accent-properties"
+        },
+        {
+          "title": "Transition of platform channel test interfaces to flutter_test package",
+          "url": "https://docs.flutter.dev/release/breaking-changes/mock-platform-channels",
+          "guide": "mock-platform-channels"
+        },
+        {
+          "title": "Using HTML slots to render platform views in the web",
+          "url": "https://docs.flutter.dev/release/breaking-changes/platform-views-using-html-slots-web",
+          "guide": "platform-views-using-html-slots-web"
+        },
+        {
+          "title": "Migrate a Windows project to the idiomatic run loop",
+          "url": "https://docs.flutter.dev/release/breaking-changes/windows-run-loop",
+          "guide": "windows-run-loop"
+        }
+      ]
+    },
+    {
+      "version": "2.10.0",
+      "changes": [
+        {
+          "title": "Deprecated API removed after v2.5",
+          "url": "https://docs.flutter.dev/release/breaking-changes/2-5-deprecations",
+          "guide": "2-5-deprecations"
+        },
+        {
+          "title": "Raw images on Web uses correct origin and colors",
+          "url": "https://docs.flutter.dev/release/breaking-changes/raw-images-on-web-uses-correct-origin-and-colors",
+          "guide": "raw-images-on-web-uses-correct-origin-and-colors"
+        },
+        {
+          "title": "Required Kotlin version",
+          "url": "https://docs.flutter.dev/release/breaking-changes/kotlin-version",
+          "guide": "kotlin-version"
+        },
+        {
+          "title": "Scribble Text Input Client",
+          "url": "https://docs.flutter.dev/release/breaking-changes/scribble-text-input-client",
+          "guide": "scribble-text-input-client"
+        }
+      ]
+    },
+    {
+      "version": "3.0.0",
+      "changes": [
+        {
+          "title": "Deprecated API removed after v2.10",
+          "url": "https://docs.flutter.dev/release/breaking-changes/2-10-deprecations",
+          "guide": "2-10-deprecations"
+        },
+        {
+          "title": "Migrate useDeleteButtonTooltip to deleteButtonTooltipMessage of Chips",
+          "url": "https://docs.flutter.dev/release/breaking-changes/chip-usedeletebuttontooltip-migration",
+          "guide": "chip-usedeletebuttontooltip-migration"
+        },
+        {
+          "title": "Page transitions replaced by ZoomPageTransitionsBuilder",
+          "url": "https://docs.flutter.dev/release/breaking-changes/page-transition-replaced-by-ZoomPageTransitionBuilder",
+          "guide": "page-transition-replaced-by-ZoomPageTransitionBuilder"
+        }
+      ]
+    },
+    {
+      "version": "3.3.0",
+      "changes": [
+        {
+          "title": "Adding ImageProvider.loadBuffer",
+          "url": "https://docs.flutter.dev/release/breaking-changes/image-provider-load-buffer",
+          "guide": "image-provider-load-buffer"
+        },
+        {
+          "title": "Default PrimaryScrollController on Desktop",
+          "url": "https://docs.flutter.dev/release/breaking-changes/primary-scroll-controller-desktop",
+          "guide": "primary-scroll-controller-desktop"
+        },
+        {
+          "title": "Trackpad gestures can trigger GestureRecognizer",
+          "url": "https://docs.flutter.dev/release/breaking-changes/trackpad-gestures",
+          "guide": "trackpad-gestures"
+        },
+        {
+          "title": "Migrate a Windows project to set version information",
+          "url": "https://docs.flutter.dev/release/breaking-changes/windows-version-information",
+          "guide": "windows-version-information"
+        }
+      ]
+    },
+    {
+      "version": "3.7.0",
+      "changes": [
+        {
+          "title": "Deprecated API removed after v3.3",
+          "url": "https://docs.flutter.dev/release/breaking-changes/3-3-deprecations",
+          "guide": "3-3-deprecations"
+        },
+        {
+          "title": "Replaced parameters for customizing context menus with a generic widget builder",
+          "url": "https://docs.flutter.dev/release/breaking-changes/context-menus",
+          "guide": "context-menus"
+        },
+        {
+          "title": "iOS FlutterViewController splashScreenView made nullable",
+          "url": "https://docs.flutter.dev/release/breaking-changes/ios-flutterviewcontroller-splashscreenview-nullable",
+          "guide": "ios-flutterviewcontroller-splashscreenview-nullable"
+        },
+        {
+          "title": "Migrate of to non-nullable return values, and add maybeOf",
+          "url": "https://docs.flutter.dev/release/breaking-changes/supplemental-maybeOf-migration",
+          "guide": "supplemental-maybeOf-migration"
+        },
+        {
+          "title": "Removed RouteSettings.copyWith",
+          "url": "https://docs.flutter.dev/release/breaking-changes/routesettings-copywith-migration",
+          "guide": "routesettings-copywith-migration"
+        },
+        {
+          "title": "ThemeData's toggleableActiveColor property has been deprecated",
+          "url": "https://docs.flutter.dev/release/breaking-changes/toggleable-active-color",
+          "guide": "toggleable-active-color"
+        },
+        {
+          "title": "Migrate a Windows project to support dark title bars",
+          "url": "https://docs.flutter.dev/release/breaking-changes/windows-dark-mode",
+          "guide": "windows-dark-mode"
+        }
+      ]
+    },
+    {
+      "version": "3.10.0",
+      "changes": [
+        {
+          "title": "Dart 3 changes in Flutter v3.10 and later",
+          "url": "https://dart.dev/resources/dart-3-migration",
+          "guide": null
+        },
+        {
+          "title": "Deprecated API removed after v3.7",
+          "url": "https://docs.flutter.dev/release/breaking-changes/3-7-deprecations",
+          "guide": "3-7-deprecations"
+        },
+        {
+          "title": "Insert content text input client",
+          "url": "https://docs.flutter.dev/release/breaking-changes/insert-content-text-input-client",
+          "guide": "insert-content-text-input-client"
+        },
+        {
+          "title": "Deprecated the window singleton",
+          "url": "https://docs.flutter.dev/release/breaking-changes/window-singleton",
+          "guide": "window-singleton"
+        },
+        {
+          "title": "Resolve the Android Java Gradle error",
+          "url": "https://docs.flutter.dev/release/breaking-changes/android-java-gradle-migration-guide",
+          "guide": "android-java-gradle-migration-guide"
+        },
+        {
+          "title": "Require one data variant for ClipboardData constructor",
+          "url": "https://docs.flutter.dev/release/breaking-changes/clipboard-data-required",
+          "guide": "clipboard-data-required"
+        },
+        {
+          "title": "\"Zone mismatch\" message",
+          "url": "https://docs.flutter.dev/release/breaking-changes/zone-errors",
+          "guide": "zone-errors"
+        }
+      ]
+    },
+    {
+      "version": "3.13.0",
+      "changes": [
+        {
+          "title": "Added missing dispose() for some disposable objects in Flutter",
+          "url": "https://docs.flutter.dev/release/breaking-changes/dispose",
+          "guide": "dispose"
+        },
+        {
+          "title": "Deprecated API removed after v3.10",
+          "url": "https://docs.flutter.dev/release/breaking-changes/3-10-deprecations",
+          "guide": "3-10-deprecations"
+        },
+        {
+          "title": "Added AppLifecycleState.hidden",
+          "url": "https://docs.flutter.dev/release/breaking-changes/add-applifecyclestate-hidden",
+          "guide": "add-applifecyclestate-hidden"
+        },
+        {
+          "title": "Moved ReorderableListView's localized strings",
+          "url": "https://docs.flutter.dev/release/breaking-changes/material-localized-strings",
+          "guide": "material-localized-strings"
+        },
+        {
+          "title": "Removed ignoringSemantics",
+          "url": "https://docs.flutter.dev/release/breaking-changes/ignoringsemantics-migration",
+          "guide": "ignoringsemantics-migration"
+        },
+        {
+          "title": "Deprecated RouteInformation.location",
+          "url": "https://docs.flutter.dev/release/breaking-changes/route-information-uri",
+          "guide": "route-information-uri"
+        },
+        {
+          "title": "Updated EditableText scroll into view behavior",
+          "url": "https://docs.flutter.dev/release/breaking-changes/editable-text-scroll-into-view",
+          "guide": "editable-text-scroll-into-view"
+        },
+        {
+          "title": "Migrate a Windows project to ensure the window is shown",
+          "url": "https://docs.flutter.dev/release/breaking-changes/windows-show-window-migration",
+          "guide": "windows-show-window-migration"
+        },
+        {
+          "title": "Updated Checkbox.fillColor behavior",
+          "url": "https://docs.flutter.dev/release/breaking-changes/checkbox-fillColor",
+          "guide": "checkbox-fillColor"
+        }
+      ]
+    },
+    {
+      "version": "3.16.0",
+      "changes": [
+        {
+          "title": "Migrating to Material 3",
+          "url": "https://docs.flutter.dev/release/breaking-changes/material-3-migration",
+          "guide": "material-3-migration"
+        },
+        {
+          "title": "Migrate ShortcutActivator and ShortcutManager to KeyEvent system",
+          "url": "https://docs.flutter.dev/release/breaking-changes/shortcut-key-event-migration",
+          "guide": "shortcut-key-event-migration"
+        },
+        {
+          "title": "The ThemeData.useMaterial3 property is now set to true by default",
+          "url": "https://docs.flutter.dev/release/breaking-changes/material-3-default",
+          "guide": "material-3-default"
+        },
+        {
+          "title": "Deprecated API removed after v3.13",
+          "url": "https://docs.flutter.dev/release/breaking-changes/3-13-deprecations",
+          "guide": "3-13-deprecations"
+        },
+        {
+          "title": "Customize tabs alignment using the new TabBar.tabAlignment property",
+          "url": "https://docs.flutter.dev/release/breaking-changes/tab-alignment",
+          "guide": "tab-alignment"
+        },
+        {
+          "title": "Deprecate textScaleFactor in favor of TextScaler",
+          "url": "https://docs.flutter.dev/release/breaking-changes/deprecate-textscalefactor",
+          "guide": "deprecate-textscalefactor"
+        },
+        {
+          "title": "Android 14 nonlinear font scaling enabled",
+          "url": "https://docs.flutter.dev/release/breaking-changes/android-14-nonlinear-text-scaling-migration",
+          "guide": "android-14-nonlinear-text-scaling-migration"
+        },
+        {
+          "title": "Deprecate describeEnum and update EnumProperty to be type strict",
+          "url": "https://docs.flutter.dev/release/breaking-changes/describe-enum",
+          "guide": "describe-enum"
+        },
+        {
+          "title": "Deprecated just-in-time navigation pop APIs for Android Predictive Back",
+          "url": "https://docs.flutter.dev/release/breaking-changes/android-predictive-back",
+          "guide": "android-predictive-back"
+        },
+        {
+          "title": "Deprecated Paint.enableDithering",
+          "url": "https://docs.flutter.dev/release/breaking-changes/paint-enableDithering",
+          "guide": "paint-enableDithering"
+        },
+        {
+          "title": "Updated default text styles for menus",
+          "url": "https://docs.flutter.dev/release/breaking-changes/menus-text-style",
+          "guide": "menus-text-style"
+        },
+        {
+          "title": "Windows: External windows should notify Flutter engine of lifecycle changes",
+          "url": "https://docs.flutter.dev/release/breaking-changes/win-lifecycle-process-function",
+          "guide": "win-lifecycle-process-function"
+        },
+        {
+          "title": "Windows build path changed to add the target architecture",
+          "url": "https://docs.flutter.dev/release/breaking-changes/windows-build-architecture",
+          "guide": "windows-build-architecture"
+        }
+      ]
+    },
+    {
+      "version": "3.19.0",
+      "changes": [
+        {
+          "title": "Deprecated API removed after v3.16",
+          "url": "https://docs.flutter.dev/release/breaking-changes/3-16-deprecations",
+          "guide": "3-16-deprecations"
+        },
+        {
+          "title": "Migrate RawKeyEvent/RawKeyboard system to KeyEvent/HardwareKeyboard system",
+          "url": "https://docs.flutter.dev/release/breaking-changes/key-event-migration",
+          "guide": "key-event-migration"
+        },
+        {
+          "title": "Deprecate imperative apply of Flutter's Gradle plugins",
+          "url": "https://docs.flutter.dev/release/breaking-changes/flutter-gradle-plugin-apply",
+          "guide": "flutter-gradle-plugin-apply"
+        },
+        {
+          "title": "Default multitouch scrolling",
+          "url": "https://docs.flutter.dev/release/breaking-changes/multi-touch-scrolling",
+          "guide": "multi-touch-scrolling"
+        },
+        {
+          "title": "Accessibility traversal order of tooltip changed",
+          "url": "https://docs.flutter.dev/release/breaking-changes/tooltip-semantics-order",
+          "guide": "tooltip-semantics-order"
+        },
+        {
+          "title": "Stop generating AssetManifest.json",
+          "url": "https://docs.flutter.dev/release/breaking-changes/asset-manifest-dot-json",
+          "guide": "asset-manifest-dot-json"
+        }
+      ]
+    },
+    {
+      "version": "3.22.0",
+      "changes": [
+        {
+          "title": "Deprecated API removed after v3.19",
+          "url": "https://docs.flutter.dev/release/breaking-changes/3-19-deprecations",
+          "guide": "3-19-deprecations"
+        },
+        {
+          "title": "Rename MaterialState to WidgetState",
+          "url": "https://docs.flutter.dev/release/breaking-changes/material-state",
+          "guide": "material-state"
+        },
+        {
+          "title": "Introduce new ColorScheme roles",
+          "url": "https://docs.flutter.dev/release/breaking-changes/new-color-scheme-roles",
+          "guide": "new-color-scheme-roles"
+        },
+        {
+          "title": "Dropping support for Android KitKat",
+          "url": "https://docs.flutter.dev/release/breaking-changes/android-kitkat-deprecation",
+          "guide": "android-kitkat-deprecation"
+        },
+        {
+          "title": "Nullable PageView.controller",
+          "url": "https://docs.flutter.dev/release/breaking-changes/pageview-controller",
+          "guide": "pageview-controller"
+        },
+        {
+          "title": "Rename MemoryAllocations to FlutterMemoryAllocations",
+          "url": "https://docs.flutter.dev/release/breaking-changes/flutter-memory-allocations",
+          "guide": "flutter-memory-allocations"
+        }
+      ]
+    },
+    {
+      "version": "3.24.0",
+      "changes": [
+        {
+          "title": "Navigator's page APIs breaking change",
+          "url": "https://docs.flutter.dev/release/breaking-changes/navigator-and-page-api",
+          "guide": "navigator-and-page-api"
+        },
+        {
+          "title": "Generic types in PopScope",
+          "url": "https://docs.flutter.dev/release/breaking-changes/popscope-with-result",
+          "guide": "popscope-with-result"
+        },
+        {
+          "title": "Deprecate ButtonBar in favor of OverflowBar",
+          "url": "https://docs.flutter.dev/release/breaking-changes/deprecate-buttonbar",
+          "guide": "deprecate-buttonbar"
+        },
+        {
+          "title": "New APIs for Android plugins that render to a Surface",
+          "url": "https://docs.flutter.dev/release/breaking-changes/android-surface-plugins",
+          "guide": "android-surface-plugins"
+        }
+      ]
+    },
+    {
+      "version": "3.27.0",
+      "changes": [
+        {
+          "title": "Color wide gamut support",
+          "url": "https://docs.flutter.dev/release/breaking-changes/wide-gamut-framework",
+          "guide": "wide-gamut-framework"
+        },
+        {
+          "title": "Component theme normalization",
+          "url": "https://docs.flutter.dev/release/breaking-changes/component-theme-normalization",
+          "guide": "component-theme-normalization"
+        },
+        {
+          "title": "Deep links flag change",
+          "url": "https://docs.flutter.dev/release/breaking-changes/deep-links-flag-change",
+          "guide": "deep-links-flag-change"
+        },
+        {
+          "title": "Material 3 Tokens Update in Flutter",
+          "url": "https://docs.flutter.dev/release/breaking-changes/material-design-3-token-update",
+          "guide": "material-design-3-token-update"
+        },
+        {
+          "title": "Remove invalid parameters for InputDecoration.collapsed",
+          "url": "https://docs.flutter.dev/release/breaking-changes/input-decoration-collapsed",
+          "guide": "input-decoration-collapsed"
+        },
+        {
+          "title": "Set default for SystemUiMode to Edge-to-Edge",
+          "url": "https://docs.flutter.dev/release/breaking-changes/default-systemuimode-edge-to-edge",
+          "guide": "default-systemuimode-edge-to-edge"
+        }
+      ]
+    },
+    {
+      "version": "3.29.0",
+      "changes": [
+        {
+          "title": "Removal of v1 Android embedding Java APIs",
+          "url": "https://docs.flutter.dev/release/breaking-changes/v1-android-embedding",
+          "guide": "v1-android-embedding"
+        },
+        {
+          "title": "Deprecate WebGoldenComparator",
+          "url": "https://docs.flutter.dev/release/breaking-changes/web-golden-comparator",
+          "guide": "web-golden-comparator"
+        },
+        {
+          "title": "Deprecate ThemeData.dialogBackgroundColor in favor of DialogThemeData.backgroundColor",
+          "url": "https://docs.flutter.dev/release/breaking-changes/deprecate-themedata-dialogbackgroundcolor",
+          "guide": "deprecate-themedata-dialogbackgroundcolor"
+        },
+        {
+          "title": "ImageFilter.blur default tile mode automatic selection",
+          "url": "https://docs.flutter.dev/release/breaking-changes/image-filter-blur-tilemode",
+          "guide": "image-filter-blur-tilemode"
+        },
+        {
+          "title": "Updated Material 3 Slider",
+          "url": "https://docs.flutter.dev/release/breaking-changes/updated-material-3-slider",
+          "guide": "updated-material-3-slider"
+        },
+        {
+          "title": "Updated Material 3 progress indicators",
+          "url": "https://docs.flutter.dev/release/breaking-changes/updated-material-3-progress-indicators",
+          "guide": "updated-material-3-progress-indicators"
+        }
+      ]
+    },
+    {
+      "version": "3.32.0",
+      "changes": [
+        {
+          "title": "Deprecate SystemContextMenuController.show",
+          "url": "https://docs.flutter.dev/release/breaking-changes/system_context_menu_controller_show",
+          "guide": "system_context_menu_controller_show"
+        },
+        {
+          "title": "Deprecate ExpansionTileController in favor of ExpansibleController",
+          "url": "https://docs.flutter.dev/release/breaking-changes/expansion-tile-controller",
+          "guide": "expansion-tile-controller"
+        },
+        {
+          "title": "Deprecate RouteTransitionRecord.markForRemove",
+          "url": "https://docs.flutter.dev/release/breaking-changes/navigator-complete-route",
+          "guide": "navigator-complete-route"
+        },
+        {
+          "title": "Deprecate ThemeData.indicatorColor in favor of TabBarThemeData.indicatorColor",
+          "url": "https://docs.flutter.dev/release/breaking-changes/deprecate-themedata-indicatorcolor",
+          "guide": "deprecate-themedata-indicatorcolor"
+        },
+        {
+          "title": "Material Theme System Updates",
+          "url": "https://docs.flutter.dev/release/breaking-changes/material-theme-system-updates",
+          "guide": "material-theme-system-updates"
+        },
+        {
+          "title": ".flutter-plugins-dependencies replaces .flutter-plugins",
+          "url": "https://docs.flutter.dev/release/breaking-changes/flutter-plugins-configuration",
+          "guide": "flutter-plugins-configuration"
+        },
+        {
+          "title": "Localized messages are generated into source, not a synthetic package",
+          "url": "https://docs.flutter.dev/release/breaking-changes/flutter-generate-i10n-source",
+          "guide": "flutter-generate-i10n-source"
+        },
+        {
+          "title": "Changing the default goldenFileComparator for integration_tests",
+          "url": "https://docs.flutter.dev/release/breaking-changes/integration-test-default-golden-comparator",
+          "guide": "integration-test-default-golden-comparator"
+        },
+        {
+          "title": "Deprecate InputDecoration.maintainHintHeight in favor of InputDecoration.maintainHintSize",
+          "url": "https://docs.flutter.dev/release/breaking-changes/deprecate-inputdecoration-maintainhintheight",
+          "guide": "deprecate-inputdecoration-maintainhintheight"
+        },
+        {
+          "title": "Underdamped spring formula changed",
+          "url": "https://docs.flutter.dev/release/breaking-changes/spring-description-underdamped",
+          "guide": "spring-description-underdamped"
+        }
+      ]
+    },
+    {
+      "version": "3.35.0",
+      "changes": [
+        {
+          "title": "Component theme normalization updates",
+          "url": "https://docs.flutter.dev/release/breaking-changes/component-theme-normalization-updates",
+          "guide": "component-theme-normalization-updates"
+        },
+        {
+          "title": "Deprecate DropdownButtonFormField value parameter in favor of initialValue",
+          "url": "https://docs.flutter.dev/release/breaking-changes/deprecate-dropdownbuttonformfield-value",
+          "guide": "deprecate-dropdownbuttonformfield-value"
+        },
+        {
+          "title": "Deprecate app bar color",
+          "url": "https://docs.flutter.dev/release/breaking-changes/appbar-theme-color",
+          "guide": "appbar-theme-color"
+        },
+        {
+          "title": "Redesigned the Radio widget",
+          "url": "https://docs.flutter.dev/release/breaking-changes/radio-api-redesign",
+          "guide": "radio-api-redesign"
+        },
+        {
+          "title": "Removed semantics elevation and thickness",
+          "url": "https://docs.flutter.dev/release/breaking-changes/remove-semantics-elevation-and-thickness",
+          "guide": "remove-semantics-elevation-and-thickness"
+        },
+        {
+          "title": "The Form widget no longer supports being a sliver",
+          "url": "https://docs.flutter.dev/release/breaking-changes/form-semantics",
+          "guide": "form-semantics"
+        },
+        {
+          "title": "Flutter now sets default abiFilters in Android builds",
+          "url": "https://docs.flutter.dev/release/breaking-changes/default-abi-filters-android",
+          "guide": "default-abi-filters-android"
+        },
+        {
+          "title": "Merged threads on macOS and Windows",
+          "url": "https://docs.flutter.dev/release/breaking-changes/macos-windows-merged-threads",
+          "guide": "macos-windows-merged-threads"
+        },
+        {
+          "title": "The Visibility widget is no longer focusable by default when maintainState is enabled",
+          "url": "https://docs.flutter.dev/release/breaking-changes/visibility-maintainfocusability",
+          "guide": "visibility-maintainfocusability"
+        },
+        {
+          "title": "$FLUTTER_ROOT/version replaced by $FLUTTER_ROOT/bin/cache/flutter.version.json",
+          "url": "https://docs.flutter.dev/release/breaking-changes/flutter-root-version-file",
+          "guide": "flutter-root-version-file"
+        }
+      ]
+    },
+    {
+      "version": "3.38.0",
+      "changes": [
+        {
+          "title": "CupertinoDynamicColor wide gamut support",
+          "url": "https://docs.flutter.dev/release/breaking-changes/wide-gamut-cupertino-dynamic-color",
+          "guide": "wide-gamut-cupertino-dynamic-color"
+        },
+        {
+          "title": "Deprecate OverlayPortal.targetsRootOverlay",
+          "url": "https://docs.flutter.dev/release/breaking-changes/deprecate-overlay-portal-targets-root",
+          "guide": "deprecate-overlay-portal-targets-root"
+        },
+        {
+          "title": "Deprecate SemanticsProperties.focusable and SemanticsConfiguration.isFocusable",
+          "url": "https://docs.flutter.dev/release/breaking-changes/deprecate-focusable",
+          "guide": "deprecate-focusable"
+        },
+        {
+          "title": "SnackBar with action no longer auto-dismisses",
+          "url": "https://docs.flutter.dev/release/breaking-changes/snackbar-with-action-behavior-update",
+          "guide": "snackbar-with-action-behavior-update"
+        },
+        {
+          "title": "The default page transition on Android is now PredictiveBackPageTransitionBuilder",
+          "url": "https://docs.flutter.dev/release/breaking-changes/default-android-page-transition",
+          "guide": "default-android-page-transition"
+        },
+        {
+          "title": "UISceneDelegate adoption",
+          "url": "https://docs.flutter.dev/release/breaking-changes/uiscenedelegate",
+          "guide": "uiscenedelegate"
+        }
+      ]
+    },
+    {
+      "version": "3.41.0",
+      "changes": [
+        {
+          "title": "Merged threads on Linux",
+          "url": "https://docs.flutter.dev/release/breaking-changes/linux-merged-threads",
+          "guide": "linux-merged-threads"
+        },
+        {
+          "title": "FontWeight also controls the weight attribute of variable fonts",
+          "url": "https://docs.flutter.dev/release/breaking-changes/font-weight-variation",
+          "guide": "font-weight-variation"
+        },
+        {
+          "title": "Deprecate containsSemantics in favor of isSemantics",
+          "url": "https://docs.flutter.dev/release/breaking-changes/deprecate-contains-semantics",
+          "guide": "deprecate-contains-semantics"
+        },
+        {
+          "title": "Deprecate findChildIndexCallback in favor of findItemIndexCallback in ListView and SliverList separated constructors",
+          "url": "https://docs.flutter.dev/release/breaking-changes/separated-builder-find-child-index-callback",
+          "guide": "separated-builder-find-child-index-callback"
+        },
+        {
+          "title": "Material 3 tokens update",
+          "url": "https://docs.flutter.dev/release/breaking-changes/material-color-utilities",
+          "guide": "material-color-utilities"
+        }
+      ]
+    },
+    {
+      "version": "3.44.0",
+      "changes": [
+        {
+          "title": "Changing RawMenuAnchor close order",
+          "url": "https://docs.flutter.dev/release/breaking-changes/raw-menu-anchor-close-order",
+          "guide": "raw-menu-anchor-close-order"
+        },
+        {
+          "title": "Deprecate onReorder callback",
+          "url": "https://docs.flutter.dev/release/breaking-changes/deprecate-onreorder-callback",
+          "guide": "deprecate-onreorder-callback"
+        },
+        {
+          "title": "Deprecate TextInputConnection.setStyle",
+          "url": "https://docs.flutter.dev/release/breaking-changes/deprecate-text-input-connection-set-style",
+          "guide": "deprecate-text-input-connection-set-style"
+        },
+        {
+          "title": "Deprecated cacheExtent and cacheExtentStyle",
+          "url": "https://docs.flutter.dev/release/breaking-changes/scroll-cache-extent",
+          "guide": "scroll-cache-extent"
+        },
+        {
+          "title": "IconData class marked as final",
+          "url": "https://docs.flutter.dev/release/breaking-changes/icondata-class-marked-final",
+          "guide": "icondata-class-marked-final"
+        },
+        {
+          "title": "Large screen orientation and resizability restrictions ignored on Android 17",
+          "url": "https://docs.flutter.dev/release/breaking-changes/android-large-screens-restrictions-ignored",
+          "guide": "android-large-screens-restrictions-ignored"
+        },
+        {
+          "title": "ListTile reports an error in debug when wrapped in a colored widget",
+          "url": "https://docs.flutter.dev/release/breaking-changes/list-tile-color-warning",
+          "guide": "list-tile-color-warning"
+        },
+        {
+          "title": "Migrating Flutter Android projects to built-in Kotlin",
+          "url": "https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin",
+          "guide": "migrate-to-built-in-kotlin"
+        },
+        {
+          "title": "Page transition builders reorganization",
+          "url": "https://docs.flutter.dev/release/breaking-changes/decouple-page-transition-builders",
+          "guide": "decouple-page-transition-builders"
+        }
+      ]
+    },
+    {
+      "version": "3.47.0",
+      "changes": [
+        {
+          "title": "OpenGL ES render-to-texture content is stored top-down",
+          "url": "https://docs.flutter.dev/release/breaking-changes/opengles-render-to-texture-top-down",
+          "guide": "opengles-render-to-texture-top-down"
+        },
+        {
+          "title": "Update semantics header and headingLevel behavior on iOS and Android",
+          "url": "https://docs.flutter.dev/release/breaking-changes/semantics-header-heading-level",
+          "guide": "semantics-header-heading-level"
+        },
+        {
+          "title": "Removal of describeEnum",
+          "url": "https://docs.flutter.dev/release/breaking-changes/remove-describeEnum",
+          "guide": "remove-describeEnum"
+        }
+      ]
+    },
+    {
+      "version": "3.50.0",
+      "changes": [
+        {
+          "title": "Added enabled to DropdownButtonFormField and made onChanged optional",
+          "url": "https://docs.flutter.dev/release/breaking-changes/dropdownbuttonformfield-enabled-parameter",
+          "guide": "dropdownbuttonformfield-enabled-parameter"
+        },
+        {
+          "title": "Flutter Gradle Plugin uses the Android Gradle Plugin Variant API",
+          "url": "https://docs.flutter.dev/release/breaking-changes/flutter-gradle-plugin-variant-api",
+          "guide": "flutter-gradle-plugin-variant-api"
+        },
+        {
+          "title": "Migrate to standalone material_ui and cupertino_ui packages",
+          "url": "https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui",
+          "guide": "material-ui-and-cupertino-ui"
+        },
+        {
+          "title": "Raised minimum Android build tool versions",
+          "url": "https://docs.flutter.dev/release/breaking-changes/android-build-tool-minimum-versions",
+          "guide": "android-build-tool-minimum-versions"
+        },
+        {
+          "title": "Restrict Android engine flags in release mode",
+          "url": "https://docs.flutter.dev/release/breaking-changes/restrict-android-engine-flags-release-mode",
+          "guide": "restrict-android-engine-flags-release-mode"
+        },
+        {
+          "title": "Soft hyphens render at line breaks",
+          "url": "https://docs.flutter.dev/release/breaking-changes/soft-hyphen-rendering",
+          "guide": "soft-hyphen-rendering"
+        },
+        {
+          "title": "Stricter Android Intent verification for app entrypoints",
+          "url": "https://docs.flutter.dev/release/breaking-changes/stricter-android-entrypoint-intent-verification",
+          "guide": "stricter-android-entrypoint-intent-verification"
+        },
+        {
+          "title": "Web viewport-fit=cover SafeArea support",
+          "url": "https://docs.flutter.dev/release/breaking-changes/viewport-fit-cover-safe-area",
+          "guide": "viewport-fit-cover-safe-area"
+        },
+        {
+          "title": "WidgetSpan order in right-to-left text",
+          "url": "https://docs.flutter.dev/release/breaking-changes/widgetspan-rtl-bidi-order",
+          "guide": "widgetspan-rtl-bidi-order"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,298 @@
+{
+  "schema_version": 1,
+  "framework": "flutter",
+  "version": "2026.12.1",
+  "source": "https://docs.flutter.dev/release/breaking-changes",
+  "notes": "Curated, high-confidence API patterns linked to official Flutter migration guides. Version fields come from each guide's Timeline section or the release in which the index lists it.",
+  "rules": [
+    {
+      "id": "describe-enum",
+      "kind": "lifecycle",
+      "api": "describeEnum()",
+      "guide": "remove-describeEnum",
+      "title": "describeEnum() removed; use Enum.name",
+      "deprecated_in": "3.16",
+      "removed_in": "3.47",
+      "patterns": ["\\bdescribeEnum\\s*\\("],
+      "fix": "Replace `describeEnum(value)` with `value.name`."
+    },
+    {
+      "id": "text-scale-factor",
+      "kind": "lifecycle",
+      "api": "textScaleFactor / MediaQuery.textScaleFactorOf",
+      "guide": "deprecate-textscalefactor",
+      "title": "textScaleFactor deprecated in favor of TextScaler",
+      "deprecated_in": "3.16",
+      "patterns": ["\\.\\s*textScaleFactor\\b", "\\b(?:maybe)?[tT]extScaleFactorOf\\b", "\\btextScaleFactor\\s*:"],
+      "fix": "Use TextScaler instead: `MediaQuery.textScalerOf(context)`, the `textScaler:` argument, and `.scale(fontSize)`. Do not keep multiplying dimensions by a scalar."
+    },
+    {
+      "id": "material-state",
+      "kind": "lifecycle",
+      "api": "MaterialState* APIs",
+      "guide": "material-state",
+      "title": "MaterialState renamed to WidgetState",
+      "deprecated_in": "3.22",
+      "patterns": ["\\bMaterialState(?!OutlineInputBorder|UnderlineInputBorder)\\w*\\b"],
+      "fix": "Run `dart fix --apply` or rename to the matching WidgetState API (for example MaterialStateProperty -> WidgetStateProperty). MaterialStateOutlineInputBorder and MaterialStateUnderlineInputBorder have no WidgetState equivalent."
+    },
+    {
+      "id": "button-bar",
+      "kind": "lifecycle",
+      "api": "ButtonBar / ButtonBarTheme / ThemeData.buttonBarTheme",
+      "guide": "deprecate-buttonbar",
+      "title": "ButtonBar deprecated in favor of OverflowBar",
+      "deprecated_in": "3.24",
+      "patterns": ["\\b(?:ButtonBar|ButtonBarTheme|ButtonBarThemeData)\\b", "\\bbuttonBarTheme\\s*:"],
+      "fix": "Replace ButtonBar with OverflowBar (it aligns children to the start by default; set alignment: MainAxisAlignment.end to match the old default). Use OverflowBar.spacing/overflowSpacing and remove buttonBarTheme/ButtonBarTheme."
+    },
+    {
+      "id": "dialog-background-color",
+      "kind": "lifecycle",
+      "api": "ThemeData.dialogBackgroundColor",
+      "guide": "deprecate-themedata-dialogbackgroundcolor",
+      "title": "ThemeData.dialogBackgroundColor deprecated",
+      "deprecated_in": "3.29",
+      "patterns": ["\\bdialogBackgroundColor\\s*:"],
+      "fix": "Move the color into `dialogTheme: DialogThemeData(backgroundColor: ...)` inside ThemeData."
+    },
+    {
+      "id": "indicator-color",
+      "kind": "lifecycle",
+      "api": "ThemeData.indicatorColor",
+      "guide": "deprecate-themedata-indicatorcolor",
+      "title": "ThemeData.indicatorColor deprecated",
+      "deprecated_in": "3.32",
+      "patterns": ["\\bThemeData\\s*\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*?\\bindicatorColor\\s*:"],
+      "fix": "Move it into `tabBarTheme: TabBarThemeData(indicatorColor: ...)` inside ThemeData."
+    },
+    {
+      "id": "maintain-hint-height",
+      "kind": "lifecycle",
+      "api": "InputDecoration.maintainHintHeight",
+      "guide": "deprecate-inputdecoration-maintainhintheight",
+      "title": "maintainHintHeight deprecated in favor of maintainHintSize",
+      "deprecated_in": "3.32",
+      "patterns": ["\\bmaintainHintHeight\\s*:"],
+      "fix": "Rename the argument to `maintainHintSize:`. Note that it now affects intrinsic width as well as height."
+    },
+    {
+      "id": "expansion-tile-controller",
+      "kind": "lifecycle",
+      "api": "ExpansionTileController",
+      "guide": "expansion-tile-controller",
+      "title": "ExpansionTileController deprecated in favor of ExpansibleController",
+      "deprecated_in": "3.32",
+      "patterns": ["\\bExpansionTileController\\b"],
+      "fix": "Replace it with ExpansibleController and call `dispose()` on it; ExpansibleController is a ChangeNotifier."
+    },
+    {
+      "id": "system-context-menu-show",
+      "kind": "lifecycle",
+      "api": "SystemContextMenuController.show",
+      "guide": "system_context_menu_controller_show",
+      "title": "SystemContextMenuController.show deprecated",
+      "deprecated_in": "3.32",
+      "patterns": ["\\b\\w*controller\\w*\\s*[?!]?\\s*\\.\\s*show\\s*\\("],
+      "context": "\\bSystemContextMenuController\\b",
+      "fix": "Call `showWithItems(selectionRect, items)` with items built from `SystemContextMenu.getDefaultItems(editableTextState)` and `item.getData(localizations)`. The SystemContextMenu widget itself needs no change."
+    },
+    {
+      "id": "mark-for-remove",
+      "kind": "lifecycle",
+      "api": "RouteTransitionRecord.markForRemove",
+      "guide": "navigator-complete-route",
+      "title": "markForRemove deprecated in favor of markForComplete",
+      "deprecated_in": "3.32",
+      "patterns": ["\\bmarkForRemove\\s*\\("],
+      "fix": "Use `markForComplete` instead; removed routes can now complete their result futures."
+    },
+    {
+      "id": "dropdown-value",
+      "kind": "lifecycle",
+      "api": "DropdownButtonFormField.value",
+      "guide": "deprecate-dropdownbuttonformfield-value",
+      "title": "DropdownButtonFormField value: deprecated",
+      "deprecated_in": "3.35",
+      "patterns": ["\\bDropdownButtonFormField\\s*(?:<[^<>]*>)?\\s*\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*?\\bvalue\\s*:"],
+      "fix": "Rename the constructor argument `value:` to `initialValue:`. It only sets the initial value and reset value."
+    },
+    {
+      "id": "appbar-theme-color",
+      "kind": "lifecycle",
+      "api": "AppBarTheme.color / AppBarThemeData.color",
+      "guide": "appbar-theme-color",
+      "title": "AppBar theme color: deprecated in favor of backgroundColor:",
+      "deprecated_in": "3.35.4",
+      "patterns": ["\\b(?:AppBarTheme|AppBarThemeData)\\s*\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*?\\bcolor\\s*:"],
+      "fix": "Replace `color:` with `backgroundColor:` in AppBarTheme/AppBarThemeData. Do the same rename in their copyWith(color: ...) calls (the scanner only catches constructor calls). Never pass both."
+    },
+    {
+      "id": "radio-groupvalue",
+      "kind": "lifecycle",
+      "api": "Radio.groupValue / Radio.onChanged (also CupertinoRadio, RadioListTile)",
+      "guide": "radio-api-redesign",
+      "title": "Radio.groupValue and Radio.onChanged deprecated",
+      "deprecated_in": "3.35",
+      "patterns": ["\\b(?:Radio|CupertinoRadio|RadioListTile)\\s*(?:<[^<>]*>)?\\s*(?:\\.\\s*adaptive)?\\s*\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*?\\b(?:groupValue|onChanged)\\s*:"],
+      "fix": "Wrap the group in `RadioGroup<T>(groupValue: ..., onChanged: ...)` and remove groupValue/onChanged from each Radio. Use `enabled: false` on individual radios that should stay disabled."
+    },
+    {
+      "id": "overlay-portal-root",
+      "kind": "lifecycle",
+      "api": "OverlayPortal.targetsRootOverlay",
+      "guide": "deprecate-overlay-portal-targets-root",
+      "title": "OverlayPortal.targetsRootOverlay deprecated",
+      "deprecated_in": "3.38",
+      "patterns": ["\\bOverlayPortal\\.targetsRootOverlay\\s*\\("],
+      "fix": "Use `OverlayPortal(overlayLocation: OverlayChildLocation.rootOverlay, ...)` instead."
+    },
+    {
+      "id": "semantics-focusable",
+      "kind": "lifecycle",
+      "api": "SemanticsConfiguration.isFocusable / SemanticsProperties.focusable",
+      "guide": "deprecate-focusable",
+      "title": "Semantics focusable deprecated in favor of isFocused/focused",
+      "deprecated_in": "3.38",
+      "patterns": ["\\.isFocusable\\s*=", "\\bSemanticsProperties\\s*\\([^)]*\\bfocusable\\s*:"],
+      "fix": "Use the tristate `isFocused`/`focused` API: true or false makes the node focusable, null makes it not focusable. Check the guide's two examples before rewriting a pair of flags."
+    },
+    {
+      "id": "contains-semantics",
+      "kind": "lifecycle",
+      "api": "containsSemantics",
+      "guide": "deprecate-contains-semantics",
+      "title": "containsSemantics deprecated in favor of isSemantics",
+      "deprecated_in": "3.41",
+      "patterns": ["\\bcontainsSemantics\\s*\\("],
+      "fix": "Use `isSemantics(` for partial matching or `matchesSemantics(` for exact matching. `dart fix --apply` migrates this."
+    },
+    {
+      "id": "find-child-index-callback",
+      "kind": "lifecycle",
+      "api": "findChildIndexCallback",
+      "guide": "separated-builder-find-child-index-callback",
+      "title": "findChildIndexCallback deprecated in ListView.separated and SliverList.separated",
+      "deprecated_in": "3.41",
+      "patterns": ["\\bfindChildIndexCallback\\s*:"],
+      "context": "\\b(?:ListView|SliverList)\\s*\\.\\s*separated\\s*\\(",
+      "files_note": "Only deprecated on ListView.separated and SliverList.separated; the context check is file-wide.",
+      "fix": "Rename it to `findItemIndexCallback:` and return the item index directly; remove the `* 2` separator adjustment."
+    },
+    {
+      "id": "cache-extent",
+      "kind": "lifecycle",
+      "api": "cacheExtent / cacheExtentStyle",
+      "guide": "scroll-cache-extent",
+      "title": "cacheExtent and cacheExtentStyle deprecated",
+      "deprecated_in": "3.44",
+      "patterns": ["\\b(?:cacheExtent|cacheExtentStyle)\\s*(?::|=)"],
+      "fix": "Replace with `scrollCacheExtent: const ScrollCacheExtent.pixels(x)` or `ScrollCacheExtent.viewport(x)`, or set `renderViewport.scrollCacheExtent = ...` on render objects."
+    },
+    {
+      "id": "on-reorder",
+      "kind": "lifecycle",
+      "api": "onReorder callback",
+      "guide": "deprecate-onreorder-callback",
+      "title": "onReorder deprecated in favor of onReorderItem",
+      "deprecated_in": "3.44",
+      "patterns": ["\\bonReorder\\s*:"],
+      "context": "\\b(?:ReorderableListView|ReorderableList|SliverReorderableList)\\b",
+      "fix": "Rename `onReorder:` to `onReorderItem:` and delete the manual `if (oldIndex < newIndex) newIndex -= 1;` fix-up. For complex callbacks that depend on the old newIndex value, read the guide's opt-out case first."
+    },
+    {
+      "id": "text-input-set-style",
+      "kind": "lifecycle",
+      "api": "TextInputConnection.setStyle",
+      "guide": "deprecate-text-input-connection-set-style",
+      "title": "TextInputConnection.setStyle deprecated in favor of updateStyle",
+      "deprecated_in": "3.44",
+      "patterns": ["\\.setStyle\\s*\\("],
+      "context": "\\bTextInputConnection\\b",
+      "fix": "Call `connection.updateStyle(TextInputStyle(...))` instead of `connection.setStyle(...)`. Check argument names; updateStyle takes a TextInputStyle object."
+    },
+    {
+      "id": "widget-state-too-new",
+      "kind": "too_new",
+      "api": "WidgetState* APIs",
+      "guide": "material-state",
+      "title": "WidgetState APIs do not exist before Flutter 3.22",
+      "available_from": "3.22",
+      "patterns": ["\\bWidgetState\\w*\\b"],
+      "fix": "On a pin older than 3.22, use the MaterialState API or upgrade Flutter first. Do not paste WidgetState code from the latest docs into an older project."
+    },
+    {
+      "id": "expansible-controller-too-new",
+      "kind": "too_new",
+      "api": "ExpansibleController",
+      "guide": "expansion-tile-controller",
+      "title": "ExpansibleController does not exist before Flutter 3.32",
+      "available_from": "3.32",
+      "patterns": ["\\bExpansibleController\\b"],
+      "fix": "On a pin older than 3.32, keep ExpansionTileController or upgrade Flutter first."
+    },
+    {
+      "id": "radio-group-too-new",
+      "kind": "too_new",
+      "api": "RadioGroup",
+      "guide": "radio-api-redesign",
+      "title": "RadioGroup does not exist before Flutter 3.35",
+      "available_from": "3.35",
+      "patterns": ["\\bRadioGroup\\s*(?:<[^<>]*>)?\\s*\\("],
+      "fix": "On a pin older than 3.35, use Radio.groupValue/onChanged or upgrade Flutter first."
+    },
+    {
+      "id": "overlay-location-too-new",
+      "kind": "too_new",
+      "api": "overlayLocation / OverlayChildLocation",
+      "guide": "deprecate-overlay-portal-targets-root",
+      "title": "OverlayChildLocation and overlayLocation do not exist before Flutter 3.38",
+      "available_from": "3.38",
+      "patterns": ["\\b(?:overlayLocation|OverlayChildLocation)\\b"],
+      "fix": "On a pin older than 3.38, use OverlayPortal.targetsRootOverlay or upgrade Flutter first."
+    },
+    {
+      "id": "is-semantics-too-new",
+      "kind": "too_new",
+      "api": "isSemantics",
+      "guide": "deprecate-contains-semantics",
+      "title": "isSemantics does not exist before Flutter 3.41",
+      "available_from": "3.41",
+      "patterns": ["\\bisSemantics\\s*\\("],
+      "fix": "On a pin older than 3.41, use containsSemantics or upgrade Flutter first."
+    },
+    {
+      "id": "find-item-index-too-new",
+      "kind": "too_new",
+      "api": "findItemIndexCallback",
+      "guide": "separated-builder-find-child-index-callback",
+      "title": "findItemIndexCallback does not exist before Flutter 3.41",
+      "available_from": "3.41",
+      "patterns": ["\\bfindItemIndexCallback\\s*:"],
+      "context": "\\b(?:ListView|SliverList)\\s*\\.\\s*separated\\s*\\(",
+      "files_note": "Only valid on ListView.separated and SliverList.separated; the context check is file-wide.",
+      "fix": "On a pin older than 3.41, use findChildIndexCallback or upgrade Flutter first."
+    },
+    {
+      "id": "scroll-cache-extent-too-new",
+      "kind": "too_new",
+      "api": "scrollCacheExtent / ScrollCacheExtent",
+      "guide": "scroll-cache-extent",
+      "title": "ScrollCacheExtent does not exist before Flutter 3.44",
+      "available_from": "3.44",
+      "patterns": ["\\b(?:scrollCacheExtent|ScrollCacheExtent)\\b"],
+      "fix": "On a pin older than 3.44, use cacheExtent/cacheExtentStyle or upgrade Flutter first."
+    },
+    {
+      "id": "on-reorder-item-too-new",
+      "kind": "too_new",
+      "api": "onReorderItem",
+      "guide": "deprecate-onreorder-callback",
+      "title": "onReorderItem does not exist before Flutter 3.44",
+      "available_from": "3.44",
+      "patterns": ["\\bonReorderItem\\s*:"],
+      "context": "\\b(?:ReorderableListView|ReorderableList|SliverReorderableList)\\b",
+      "fix": "On a pin older than 3.44, use onReorder or upgrade Flutter first."
+    }
+  ]
+}

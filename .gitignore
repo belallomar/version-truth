@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# version-truth baselines and reports
+.version-truth/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
