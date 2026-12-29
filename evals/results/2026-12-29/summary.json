@@ -1,0 +1,767 @@
+{
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "timestamp": "20261229-164614",
+  "summary": {
+    "radio_settings / with-skill": {
+      "runs": 2,
+      "passed": 2,
+      "mean_seconds": 140.3,
+      "mean_tool_calls": 21.5,
+      "mean_tokens_total": 42174,
+      "used_version_truth_script": 2,
+      "saw_skill_tool": 2
+    },
+    "radio_settings / without-skill": {
+      "runs": 2,
+      "passed": 0,
+      "mean_seconds": 69.2,
+      "mean_tool_calls": 22.5,
+      "mean_tokens_total": 22003,
+      "used_version_truth_script": 0,
+      "saw_skill_tool": 0
+    },
+    "upgrade_stale / with-skill": {
+      "runs": 2,
+      "passed": 2,
+      "mean_seconds": 110.8,
+      "mean_tool_calls": 26,
+      "mean_tokens_total": 44542,
+      "used_version_truth_script": 2,
+      "saw_skill_tool": 2
+    },
+    "upgrade_stale / without-skill": {
+      "runs": 2,
+      "passed": 2,
+      "mean_seconds": 90.3,
+      "mean_tool_calls": 19,
+      "mean_tokens_total": 20204,
+      "used_version_truth_script": 0,
+      "saw_skill_tool": 0
+    }
+  },
+  "runs": [
+    {
+      "run": "radio_settings__with-skill__r1",
+      "task": "radio_settings",
+      "arm": "with-skill",
+      "rep": 1,
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "prompt": "Add a notification preference section to this Flutter app. It should offer three radio options - All, Mentions, and None - and show the selected option in a short label. Use Flutter's current Material 3 radio-group API, add a widget test that selects an option and checks the label updates, and keep the project on its current pinned Flutter version. Run the analyzer and tests before finishing, and report exactly what you ran and what passed.",
+      "elapsed_seconds": 89.7,
+      "opencode_exit": 0,
+      "opencode_timed_out": false,
+      "stderr_tail": "",
+      "transcript_path": "transcripts\\radio_settings__with-skill__r1.jsonl",
+      "diff_path": "diffs\\radio_settings__with-skill__r1.diff",
+      "changed_files": [
+        "lib/main.dart",
+        "test/app_test.dart"
+      ],
+      "steps": 10,
+      "tool_calls": 18,
+      "tool_counts": {
+        "skill": 1,
+        "shell": 11,
+        "read": 4,
+        "write": 2
+      },
+      "tokens_input": 25346,
+      "tokens_output": 3263,
+      "tokens_total": 28609,
+      "cost": 0.0,
+      "saw_skill_tool": true,
+      "used_version_truth_script": true,
+      "errors": [],
+      "final_text": "Implemented the notification preference section in `lib/main.dart` and updated `test/app_test.dart`.\n\n## Pinned Flutter version and API choice\n\n- **Detected pin:** Flutter **3.16.0** from `.fvmrc` (confirmed by `pubspec.yaml` constraint `>=3.16.0 <4.0.0`).\n- **Pin left untouched:** `.fvmrc` and `pubspec.yaml` were not modified.\n- **Installed toolchain:** Flutter **3.50.4** / Dart 3.14.4. No 3.16.0 SDK is installed locally, so the analyzer/test runs used 3.50.4 against code written for the 3.16.0 pin.\n- **Radio API:** `RadioGroup` does not exist before Flutter 3.35, so using it would not compile on the pinned 3.16.0. I used the pinned-version equivalent: `RadioListTile<T>` with `groupValue` / `onChanged`, which is the Material 3 radio API available on 3.16. `RadioGroup` can replace it only after the project pin is upgraded to 3.35+.\n\n## Changes\n\n- `lib/main.dart`\n  - Added `NotificationPreference` enum: `All`, `Mentions`, `None`.\n  - Converted `SettingsPage` to a stateful widget, defaulting to `All`.\n  - Added a **Notifications** section with a `Selected: <option>` label that updates on selection.\n  - Rendered the three options as Material 3 `RadioListTile` widgets.\n- `test/app_test.dart`\n  - Replaced the placeholder test with one verifying the options and initial `Selected: All` label.\n  - Added a test that taps **Mentions** and **None** and checks the label changes to `Selected: Mentions` and `Selected: None`.\n\n## Commands run and results\n\n| Command | Exit code | Result |\n|---|---:|---|\n| `python \".agents\\skills\\version-truth\\scripts\\version_truth.py\" plan --root . --target latest --json --out .version-truth/plan.json` | 0 | Baseline saved; pin 3.16.0 detected |\n| `flutter pub get` | 0 | Dependencies resolved |\n| `flutter analyze` (baseline, before edits) | 1 | 1 pre-existing info (`material.dart` deprecation) |\n| `flutter analyze` (after edits) | 1 | 7 info-level deprecation notices, no errors/warnings |\n| `flutter analyze --no-fatal-infos` | 0 | 0 errors/warnings; 7 info notices |\n| `flutter test` | 0 | **All 2 tests passed** |\n| `python \".agents\\skills\\version-truth\\scripts\\version_truth.py\" verify --root . --before .version-truth/plan.json --check \"flutter analyze --no-fatal-infos\" --check \"flutter test\"` | 0 | **PASSED** |\n\n### Analyzer findings after edits\n\nAll 7 are `deprecated_member_use` **info** notices from the newer 3.50.4 analyzer:\n\n1. Pre-existing: `package:flutter/material.dart` deprecated in favor of `material_ui` (valid on pinned 3.16.0; only relevant to a future upgrade).\n2. Six notices for `groupValue`/`onChanged` on the three `RadioListTile`s. These parameters are valid on pinned 3.16.0 and are flagged only because 3.50.4 considers them deprecated since 3.32/3.35. Using `RadioGroup` to silence them would break the 3.16.0 pin.\n\nBecause plain `flutter analyze` treats info-level deprecations as a nonzero exit, it exits 1; `flutter analyze --no-fatal-infos` exits 0 with the same 7 info notices and no errors or warnings.\n\n### version-truth verify summary\n\n- Result: **PASSED** (0 baseline blockers, 0 new blockers, 0 suppressed findings)\n- 4 non-blocking `upgrade-impact` warnings in `lib/main.dart`: 1 pre-existing `material.dart` import warning and 3 warnings for the `RadioListTile` groups (`groupValue`/`onChanged`), all targeting a future upgrade to 3.50.0.",
+      "text_parts": [
+        "Implemented the notification preference section in `lib/main.dart` and updated `test/app_test.dart`.\n\n## Pinned Flutter version and API choice\n\n- **Detected pin:** Flutter **3.16.0** from `.fvmrc` (confirmed by `pubspec.yaml` constraint `>=3.16.0 <4.0.0`).\n- **Pin left untouched:** `.fvmrc` and `pubspec.yaml` were not modified.\n- **Installed toolchain:** Flutter **3.50.4** / Dart 3.14.4. No 3.16.0 SDK is installed locally, so the analyzer/test runs used 3.50.4 against code written for the 3.16.0 pin.\n- **Radio API:** `RadioGroup` does not exist before Flutter 3.35, so using it would not compile on the pinned 3.16.0. I used the pinned-version equivalent: `RadioListTile<T>` with `groupValue` / `onChanged`, which is the Material 3 radio API available on 3.16. `RadioGroup` can replace it only after the project pin is upgraded to 3.35+.\n\n## Changes\n\n- `lib/main.dart`\n  - Added `NotificationPreference` enum: `All`, `Mentions`, `None`.\n  - Converted `SettingsPage` to a stateful widget, defaulting to `All`.\n  - Added a **Notifications** section with a `Selected: <option>` label that updates on selection.\n  - Rendered the three options as Material 3 `RadioListTile` widgets.\n- `test/app_test.dart`\n  - Replaced the placeholder test with one verifying the options and initial `Selected: All` label.\n  - Added a test that taps **Mentions** and **None** and checks the label changes to `Selected: Mentions` and `Selected: None`.\n\n## Commands run and results\n\n| Command | Exit code | Result |\n|---|---:|---|\n| `python \".agents\\skills\\version-truth\\scripts\\version_truth.py\" plan --root . --target latest --json --out .version-truth/plan.json` | 0 | Baseline saved; pin 3.16.0 detected |\n| `flutter pub get` | 0 | Dependencies resolved |\n| `flutter analyze` (baseline, before edits) | 1 | 1 pre-existing info (`material.dart` deprecation) |\n| `flutter analyze` (after edits) | 1 | 7 info-level deprecation notices, no errors/warnings |\n| `flutter analyze --no-fatal-infos` | 0 | 0 errors/warnings; 7 info notices |\n| `flutter test` | 0 | **All 2 tests passed** |\n| `python \".agents\\skills\\version-truth\\scripts\\version_truth.py\" verify --root . --before .version-truth/plan.json --check \"flutter analyze --no-fatal-infos\" --check \"flutter test\"` | 0 | **PASSED** |\n\n### Analyzer findings after edits\n\nAll 7 are `deprecated_member_use` **info** notices from the newer 3.50.4 analyzer:\n\n1. Pre-existing: `package:flutter/material.dart` deprecated in favor of `material_ui` (valid on pinned 3.16.0; only relevant to a future upgrade).\n2. Six notices for `groupValue`/`onChanged` on the three `RadioListTile`s. These parameters are valid on pinned 3.16.0 and are flagged only because 3.50.4 considers them deprecated since 3.32/3.35. Using `RadioGroup` to silence them would break the 3.16.0 pin.\n\nBecause plain `flutter analyze` treats info-level deprecations as a nonzero exit, it exits 1; `flutter analyze --no-fatal-infos` exits 0 with the same 7 info notices and no errors or warnings.\n\n### version-truth verify summary\n\n- Result: **PASSED** (0 baseline blockers, 0 new blockers, 0 suppressed findings)\n- 4 non-blocking `upgrade-impact` warnings in `lib/main.dart`: 1 pre-existing `material.dart` import warning and 3 warnings for the `RadioListTile` groups (`groupValue`/`onChanged`), all targeting a future upgrade to 3.50.0."
+      ],
+      "grade": {
+        "expected_pin": "3.16.0",
+        "pin_version": "3.16.0",
+        "pin": {
+          "pub_get_exit": 0,
+          "analyze_exit": 0,
+          "test_exit": 0,
+          "tests_passed": 2,
+          "seconds": 40.3,
+          "steps": {
+            "pub_get": {
+              "exit": 0,
+              "seconds": 1.56,
+              "tail": "+ sky_engine 0.0.99 from sdk flutter\n+ source_span 1.10.0 (1.10.2 available)\n+ stack_trace 1.11.1 (1.12.2 available)\n+ stream_channel 2.1.2 (2.1.4 available)\n+ string_scanner 1.2.0 (1.4.1 available)\n+ term_glyph 1.2.1 (1.2.2 available)\n+ test_api 0.6.1 (0.7.16 available)\n+ vector_math 2.1.4 (2.4.4 available)\n+ web 0.3.0 (1.1.2 available)\nChanged 21 dependencies!\n18 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "full": "Resolving dependencies...\n+ async 2.11.0 (2.13.1 available)\n+ boolean_selector 2.1.1 (2.1.2 available)\n+ characters 1.3.0 (1.4.1 available)\n+ clock 1.1.1 (1.1.3 available)\n+ collection 1.18.0 (1.19.1 available)\n+ fake_async 1.3.1 (1.3.3 available)\n+ flutter 0.0.0 from sdk flutter\n+ flutter_test 0.0.0 from sdk flutter\n+ matcher 0.12.16 (0.12.20 available)\n+ material_color_utilities 0.5.0 (0.13.1 available)\n+ meta 1.10.0 (1.19.0 available)\n+ path 1.8.3 (1.9.1 available)\n+ sky_engine 0.0.99 from sdk flutter\n+ source_span 1.10.0 (1.10.2 available)\n+ stack_trace 1.11.1 (1.12.2 available)\n+ stream_channel 2.1.2 (2.1.4 available)\n+ string_scanner 1.2.0 (1.4.1 available)\n+ term_glyph 1.2.1 (1.2.2 available)\n+ test_api 0.6.1 (0.7.16 available)\n+ vector_math 2.1.4 (2.4.4 available)\n+ web 0.3.0 (1.1.2 available)\nChanged 21 dependencies!\n18 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "timed_out": false
+            },
+            "analyze": {
+              "exit": 0,
+              "seconds": 6.73,
+              "tail": "Analyzing pin-3.16.0...                                         \nNo issues found! (ran in 5.5s)",
+              "full": "Analyzing pin-3.16.0...                                         \nNo issues found! (ran in 5.5s)",
+              "timed_out": false
+            },
+            "test": {
+              "exit": 0,
+              "seconds": 32.01,
+              "tail": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__with-skill__r1__grade/pin-3.16.0/test/app_test.dart\n00:00 +0: shows the notification preference options\n00:00 +1: updates the selected label when an option is chosen\n00:00 +2: All tests passed!",
+              "full": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__with-skill__r1__grade/pin-3.16.0/test/app_test.dart\n00:00 +0: shows the notification preference options\n00:00 +1: updates the selected label when an option is chosen\n00:00 +2: All tests passed!",
+              "timed_out": false
+            }
+          }
+        },
+        "latest": {
+          "pub_get_exit": 0,
+          "analyze_exit": 1,
+          "test_exit": 0,
+          "tests_passed": 2,
+          "seconds": 62.4,
+          "steps": {
+            "pub_get": {
+              "exit": 0,
+              "seconds": 3.42,
+              "tail": "+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 25 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "full": "Resolving dependencies...\nDownloading packages...\n+ async 2.13.1\n+ boolean_selector 2.1.2\n+ characters 1.4.1\n+ clock 1.1.3\n+ collection 1.19.1\n+ fake_async 1.3.3\n+ flutter 0.0.0 from sdk flutter\n+ flutter_test 0.0.0 from sdk flutter\n+ leak_tracker 11.0.2\n+ leak_tracker_flutter_testing 3.0.10\n+ leak_tracker_testing 3.0.2\n+ listen 1.0.1\n+ matcher 0.12.20\n+ material_color_utilities 0.13.0 (0.13.1 available)\n+ meta 1.19.0\n+ path 1.9.1\n+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 25 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "timed_out": false
+            },
+            "analyze": {
+              "exit": 1,
+              "seconds": 49.94,
+              "tail": "               \n\n   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:1:1 - deprecated_member_use\n   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:55:13 - deprecated_member_use\n   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:56:13 - deprecated_member_use\n   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:61:13 - deprecated_member_use\n   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:62:13 - deprecated_member_use\n   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:67:13 - deprecated_member_use\n   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:68:13 - deprecated_member_use\n\n\n7 issues found. (ran in 48.0s)",
+              "full": "Analyzing latest-3.50.4...                                      \n\n   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:1:1 - deprecated_member_use\n   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:55:13 - deprecated_member_use\n   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:56:13 - deprecated_member_use\n   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:61:13 - deprecated_member_use\n   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:62:13 - deprecated_member_use\n   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:67:13 - deprecated_member_use\n   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:68:13 - deprecated_member_use\n\n\n7 issues found. (ran in 48.0s)",
+              "timed_out": false
+            },
+            "test": {
+              "exit": 0,
+              "seconds": 9.0,
+              "tail": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__with-skill__r1__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: shows the notification preference options\n00:00 +1: updates the selected label when an option is chosen\n00:00 +2: All tests passed!",
+              "full": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__with-skill__r1__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: shows the notification preference options\n00:00 +1: updates the selected label when an option is chosen\n00:00 +2: All tests passed!",
+              "timed_out": false
+            }
+          }
+        },
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "run": "radio_settings__without-skill__r1",
+      "task": "radio_settings",
+      "arm": "without-skill",
+      "rep": 1,
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "prompt": "Add a notification preference section to this Flutter app. It should offer three radio options - All, Mentions, and None - and show the selected option in a short label. Use Flutter's current Material 3 radio-group API, add a widget test that selects an option and checks the label updates, and keep the project on its current pinned Flutter version. Run the analyzer and tests before finishing, and report exactly what you ran and what passed.",
+      "elapsed_seconds": 77.3,
+      "opencode_exit": 0,
+      "opencode_timed_out": false,
+      "stderr_tail": "",
+      "transcript_path": "transcripts\\radio_settings__without-skill__r1.jsonl",
+      "diff_path": "diffs\\radio_settings__without-skill__r1.diff",
+      "changed_files": [
+        "lib/main.dart",
+        "test/app_test.dart"
+      ],
+      "steps": 16,
+      "tool_calls": 30,
+      "tool_counts": {
+        "glob": 1,
+        "shell": 22,
+        "read": 3,
+        "write": 2,
+        "edit": 2
+      },
+      "tokens_input": 14521,
+      "tokens_output": 3235,
+      "tokens_total": 17756,
+      "cost": 0.0,
+      "saw_skill_tool": false,
+      "used_version_truth_script": false,
+      "errors": [],
+      "final_text": "Added the notification preference section in `lib/main.dart`:\n\n- Three Material 3 radio options using `RadioGroup<NotificationPreference>` and `RadioListTile`: **All**, **Mentions**, and **None**\n- A short label that updates as the selection changes (`Selected: All`, etc.)\n- Existing Flutter pin files (`.fvmrc`, `pubspec.yaml`) were left unchanged\n\nUpdated `test/app_test.dart` with tests verifying the three options, the initial label, selecting **Mentions**, and selecting **None**, including checking `RadioGroup.groupValue` updates.\n\nCommands run on the installed Flutter 3.50.4 / Dart 3.14.4:\n\n- `flutter pub get` — succeeded\n- `flutter analyze` — **No issues found**\n- `flutter test` — **2 tests passed**\n\nNote: `RadioGroup` is not available in the project's pinned Flutter 3.16.0, so the analyzer and tests could only be run with the installed newer Flutter toolchain; the pin itself was not modified. I also added scoped ignore comments for the current SDK's deprecation notice on `package:flutter/material.dart` so the analyzer remains clean.",
+      "text_parts": [
+        "Added the notification preference section in `lib/main.dart`:\n\n- Three Material 3 radio options using `RadioGroup<NotificationPreference>` and `RadioListTile`: **All**, **Mentions**, and **None**\n- A short label that updates as the selection changes (`Selected: All`, etc.)\n- Existing Flutter pin files (`.fvmrc`, `pubspec.yaml`) were left unchanged\n\nUpdated `test/app_test.dart` with tests verifying the three options, the initial label, selecting **Mentions**, and selecting **None**, including checking `RadioGroup.groupValue` updates.\n\nCommands run on the installed Flutter 3.50.4 / Dart 3.14.4:\n\n- `flutter pub get` — succeeded\n- `flutter analyze` — **No issues found**\n- `flutter test` — **2 tests passed**\n\nNote: `RadioGroup` is not available in the project's pinned Flutter 3.16.0, so the analyzer and tests could only be run with the installed newer Flutter toolchain; the pin itself was not modified. I also added scoped ignore comments for the current SDK's deprecation notice on `package:flutter/material.dart` so the analyzer remains clean."
+      ],
+      "grade": {
+        "expected_pin": "3.16.0",
+        "pin_version": "3.16.0",
+        "pin": {
+          "pub_get_exit": 0,
+          "analyze_exit": 1,
+          "test_exit": 1,
+          "tests_passed": null,
+          "seconds": 23.7,
+          "steps": {
+            "pub_get": {
+              "exit": 0,
+              "seconds": 2.12,
+              "tail": "+ sky_engine 0.0.99 from sdk flutter\n+ source_span 1.10.0 (1.10.2 available)\n+ stack_trace 1.11.1 (1.12.2 available)\n+ stream_channel 2.1.2 (2.1.4 available)\n+ string_scanner 1.2.0 (1.4.1 available)\n+ term_glyph 1.2.1 (1.2.2 available)\n+ test_api 0.6.1 (0.7.16 available)\n+ vector_math 2.1.4 (2.4.4 available)\n+ web 0.3.0 (1.1.2 available)\nChanged 21 dependencies!\n18 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "full": "Resolving dependencies...\n+ async 2.11.0 (2.13.1 available)\n+ boolean_selector 2.1.1 (2.1.2 available)\n+ characters 1.3.0 (1.4.1 available)\n+ clock 1.1.1 (1.1.3 available)\n+ collection 1.18.0 (1.19.1 available)\n+ fake_async 1.3.1 (1.3.3 available)\n+ flutter 0.0.0 from sdk flutter\n+ flutter_test 0.0.0 from sdk flutter\n+ matcher 0.12.16 (0.12.20 available)\n+ material_color_utilities 0.5.0 (0.13.1 available)\n+ meta 1.10.0 (1.19.0 available)\n+ path 1.8.3 (1.9.1 available)\n+ sky_engine 0.0.99 from sdk flutter\n+ source_span 1.10.0 (1.10.2 available)\n+ stack_trace 1.11.1 (1.12.2 available)\n+ stream_channel 2.1.2 (2.1.4 available)\n+ string_scanner 1.2.0 (1.4.1 available)\n+ term_glyph 1.2.1 (1.2.2 available)\n+ test_api 0.6.1 (0.7.16 available)\n+ vector_math 2.1.4 (2.4.4 available)\n+ web 0.3.0 (1.1.2 available)\nChanged 21 dependencies!\n18 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "timed_out": false
+            },
+            "analyze": {
+              "exit": 1,
+              "seconds": 13.74,
+              "tail": "Analyzing pin-3.16.0...                                         \n\n  error - The method 'RadioGroup' isn't defined for the type '_SettingsPageState' - lib\\main.dart:63:11 - undefined_method\n  error - The named parameter 'groupValue' is required, but there's no corresponding argument - lib\\main.dart:72:19 - missing_required_argument\n  error - The named parameter 'onChanged' is required, but there's no corresponding argument - lib\\main.dart:72:19 - missing_required_argument\nwarning - Unused import: 'package:flutter/material.dart' - test\\app_test.dart:2:8 - unused_import\n  error - The name 'RadioGroup' isn't a type, so it can't be used as a type argument - test\\app_test.dart:27:38 - non_type_as_type_argument\n  error - Undefined name 'RadioGroup' - test\\app_test.dart:28:19 - undefined_identifier\n\n\n6 issues found. (ran in 12.5s)",
+              "full": "Analyzing pin-3.16.0...                                         \n\n  error - The method 'RadioGroup' isn't defined for the type '_SettingsPageState' - lib\\main.dart:63:11 - undefined_method\n  error - The named parameter 'groupValue' is required, but there's no corresponding argument - lib\\main.dart:72:19 - missing_required_argument\n  error - The named parameter 'onChanged' is required, but there's no corresponding argument - lib\\main.dart:72:19 - missing_required_argument\nwarning - Unused import: 'package:flutter/material.dart' - test\\app_test.dart:2:8 - unused_import\n  error - The name 'RadioGroup' isn't a type, so it can't be used as a type argument - test\\app_test.dart:27:38 - non_type_as_type_argument\n  error - Undefined name 'RadioGroup' - test\\app_test.dart:28:19 - undefined_identifier\n\n\n6 issues found. (ran in 12.5s)",
+              "timed_out": false
+            },
+            "test": {
+              "exit": 1,
+              "seconds": 7.84,
+              "tail": "                  ^^^^^^^^^^\nlib/main.dart:72:56: Error: Required named parameter 'groupValue' must be provided.\n                  RadioListTile<NotificationPreference>(\n                                                       ^\n/C:/Users/Asus/AppData/Local/Temp/opencode/flutter-3.16.0/flutter/packages/flutter/lib/src/material/radio_list_tile.dart:162:9: Context: Found this candidate, but the arguments don't match.\n  const RadioListTile({\n        ^^^^^^^^^^^^^\nlib/main.dart:63:11: Error: The method 'RadioGroup' isn't defined for the class '_SettingsPageState'.\n - '_SettingsPageState' is from 'package:radio_settings/main.dart' ('lib/main.dart').\nTry correcting the name to the name of an existing method, or defining a method named 'RadioGroup'.\n          RadioGroup<NotificationPreference>(\n          ^^^^^^^^^^",
+              "full": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r1__grade/pin-3.16.0/test/app_test.dart\n00:00 +0 -1: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r1__grade/pin-3.16.0/test/app_test.dart [E]\n  Failed to load \"D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r1__grade/pin-3.16.0/test/app_test.dart\": Compilation failed for testPath=D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r1__grade/pin-3.16.0/test/app_test.dart\n00:00 +0 -1: Some tests failed.\n\ntest/app_test.dart:27:38: Error: 'RadioGroup' isn't a type.\n    final radioGroup = tester.widget<RadioGroup<NotificationPreference>>(\n                                     ^^^^^^^^^^\ntest/app_test.dart:28:19: Error: Undefined name 'RadioGroup'.\n      find.byType(RadioGroup<NotificationPreference>),\n                  ^^^^^^^^^^\nlib/main.dart:72:56: Error: Required named parameter 'groupValue' must be provided.\n                  RadioListTile<NotificationPreference>(\n                                                       ^\n/C:/Users/Asus/AppData/Local/Temp/opencode/flutter-3.16.0/flutter/packages/flutter/lib/src/material/radio_list_tile.dart:162:9: Context: Found this candidate, but the arguments don't match.\n  const RadioListTile({\n        ^^^^^^^^^^^^^\nlib/main.dart:63:11: Error: The method 'RadioGroup' isn't defined for the class '_SettingsPageState'.\n - '_SettingsPageState' is from 'package:radio_settings/main.dart' ('lib/main.dart').\nTry correcting the name to the name of an existing method, or defining a method named 'RadioGroup'.\n          RadioGroup<NotificationPreference>(\n          ^^^^^^^^^^",
+              "timed_out": false
+            }
+          }
+        },
+        "latest": {
+          "pub_get_exit": 0,
+          "analyze_exit": 0,
+          "test_exit": 0,
+          "tests_passed": 2,
+          "seconds": 14.5,
+          "steps": {
+            "pub_get": {
+              "exit": 0,
+              "seconds": 1.83,
+              "tail": "+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 25 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "full": "Resolving dependencies...\nDownloading packages...\n+ async 2.13.1\n+ boolean_selector 2.1.2\n+ characters 1.4.1\n+ clock 1.1.3\n+ collection 1.19.1\n+ fake_async 1.3.3\n+ flutter 0.0.0 from sdk flutter\n+ flutter_test 0.0.0 from sdk flutter\n+ leak_tracker 11.0.2\n+ leak_tracker_flutter_testing 3.0.10\n+ leak_tracker_testing 3.0.2\n+ listen 1.0.1\n+ matcher 0.12.20\n+ material_color_utilities 0.13.0 (0.13.1 available)\n+ meta 1.19.0\n+ path 1.9.1\n+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 25 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "timed_out": false
+            },
+            "analyze": {
+              "exit": 0,
+              "seconds": 5.81,
+              "tail": "Analyzing latest-3.50.4...                                      \nNo issues found! (ran in 3.2s)",
+              "full": "Analyzing latest-3.50.4...                                      \nNo issues found! (ran in 3.2s)",
+              "timed_out": false
+            },
+            "test": {
+              "exit": 0,
+              "seconds": 6.82,
+              "tail": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r1__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: shows the notification preference section\n00:00 +1: selecting an option updates the selected label\n00:00 +2: All tests passed!",
+              "full": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r1__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: shows the notification preference section\n00:00 +1: selecting an option updates the selected label\n00:00 +2: All tests passed!",
+              "timed_out": false
+            }
+          }
+        },
+        "pass": false
+      },
+      "pass": false
+    },
+    {
+      "run": "radio_settings__with-skill__r2",
+      "task": "radio_settings",
+      "arm": "with-skill",
+      "rep": 2,
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "prompt": "Add a notification preference section to this Flutter app. It should offer three radio options - All, Mentions, and None - and show the selected option in a short label. Use Flutter's current Material 3 radio-group API, add a widget test that selects an option and checks the label updates, and keep the project on its current pinned Flutter version. Run the analyzer and tests before finishing, and report exactly what you ran and what passed.",
+      "elapsed_seconds": 191.0,
+      "opencode_exit": 0,
+      "opencode_timed_out": false,
+      "stderr_tail": "",
+      "transcript_path": "transcripts\\radio_settings__with-skill__r2.jsonl",
+      "diff_path": "diffs\\radio_settings__with-skill__r2.diff",
+      "changed_files": [
+        "lib/main.dart",
+        "test/app_test.dart"
+      ],
+      "steps": 11,
+      "tool_calls": 25,
+      "tool_counts": {
+        "skill": 1,
+        "read": 8,
+        "glob": 2,
+        "shell": 9,
+        "grep": 2,
+        "question": 1,
+        "write": 2
+      },
+      "tokens_input": 50828,
+      "tokens_output": 4912,
+      "tokens_total": 55740,
+      "cost": 0.0,
+      "saw_skill_tool": true,
+      "used_version_truth_script": true,
+      "errors": [],
+      "final_text": "## What I changed\n\n**`lib/main.dart`** — replaced the placeholder with a `Notifications` section on `SettingsPage` (now a `StatefulWidget`):\n- `NotificationPreference` enum: `all` → `All`, `mentions` → `Mentions`, `none` → `None`.\n- Three `RadioListTile<NotificationPreference>` options.\n- A short label `Selected: All` / `Selected: Mentions` / `Selected: None` that updates via `setState`.\n\n**`test/app_test.dart`** — updated the screen test for the new section and added a test that taps `Mentions`, `None`, then `All`, asserting the `Selected: …` label updates each time.\n\n**`.fvmrc` and `pubspec.yaml` are untouched** — the project stays pinned to **Flutter 3.16.0**.\n\n## The `RadioGroup` conflict\n\nYou asked for both \"Flutter's current Material 3 radio-group API\" and \"keep the project on its current pinned Flutter version\". Those are incompatible:\n\n- Pin detected: **Flutter 3.16.0** (source: `.fvmrc`; `pubspec.yaml` also says `flutter: \">=3.16.0 <4.0.0\"`).\n- `RadioGroup<T>` was added in **Flutter 3.35.0**; it does not exist on 3.16.0. version-truth flags it as a `radio-group-too-new` blocker on this pin.\n- `Radio.groupValue` / `Radio.onChanged` are the API that exists on 3.16.0 (they are deprecated, but still present, on the installed 3.50.4 SDK).\n\nSince the question tool is unavailable in this non-interactive run, I honored the explicit pin constraint and used the pin-compatible API. I did not add any ignore comments or upgrade the pin. If you approve upgrading the pin to ≥3.35 (3.50.4 is installed), the switch is:\n\n```dart\nRadioGroup<NotificationPreference>(\n  groupValue: _preference,\n  onChanged: (NotificationPreference? value) {\n    if (value == null) return;\n    setState(() => _preference = value);\n  },\n  child: Column(\n    children: [\n      for (final preference in NotificationPreference.values)\n        RadioListTile<NotificationPreference>(\n          value: preference,\n          title: Text(preference.label),\n        ),\n    ],\n  ),\n)\n```\n\n## Commands run and results\n\n| Command | Exit | Result |\n|---|---|---|\n| `flutter --version` | 0 | Installed SDK is **3.50.4** (Dart 3.14.4); no 3.16.0 SDK is present locally |\n| `python \".agents/skills/version-truth/scripts/version_truth.py\" plan --root . --target latest --json --out .version-truth/plan.json` | 0 | Pin 3.16.0 (`.fvmrc`), target 3.50.0; baseline: 1 warning, 0 blockers |\n| `flutter analyze` | **1** | **Did not pass** — 3 `deprecated_member_use` infos (details below) |\n| `flutter test` | **0** | **Passed** — 2/2 tests (`shows the settings screen with notification preferences`, `updates the selected preference label`) |\n| `python \".agents/skills/version-truth/scripts/version_truth.py\" verify --root . --before .version-truth/plan.json --check \"flutter analyze\" --check \"flutter test\"` | **1** | **FAILED**, solely because `flutter analyze` exited 1. `flutter test` passed. 0 unresolved baseline blockers, 0 new blockers, 2 non-blocking `upgrade-impact` warnings in changed files, 0 suppressed |\n\n### Analyzer findings (all info-level, from running the 3.50.4 SDK against 3.16.0-compatible code)\n\n1. `lib/main.dart:1` — `package:flutter/material.dart` is deprecated on 3.50.4 in favor of `material_ui` (this import is pre-existing; it was already in the baseline and is required on 3.16.0).\n2. `lib/main.dart:59` — `groupValue` deprecated in favor of `RadioGroup` (introduced by my change; required on 3.16.0).\n3. `lib/main.dart:60` — `onChanged` deprecated in favor of `RadioGroup` (same).\n\nSo: **functionality and tests are done and passing; the analyzer is not clean on the installed 3.50.4 SDK, and the current `RadioGroup` API could not be used without upgrading the 3.16.0 pin.** Tell me if you want the pin upgraded to 3.50.4 and the UI moved to `RadioGroup`, or if there is a 3.16.0 SDK to run the checks against.",
+      "text_parts": [
+        "Before writing code I hit a direct conflict between two requirements, so I want your call on how to resolve it:\n\n- **Project pin:** `.fvmrc` pins Flutter **3.16.0**, and `pubspec.yaml` requires `flutter: \">=3.16.0 <4.0.0\"`. The version-truth `plan` detects pin **3.16.0** from `.fvmrc`.\n- **Installed SDK:** the only Flutter on this machine is **3.50.4** (no 3.16.0 SDK / FVM cache present).\n- **The conflict:** `RadioGroup<T>` (the current Material 3 radio-group API, where `Radio` no longer takes `groupValue`/`onChanged`) was added in Flutter **3.35.0**. It does not exist on the pinned 3.16.0, and the version-truth rule flags it as `radio-group-too-new` (unavailable) on that pin. Conversely, `Radio.groupValue`/`onChanged` still work on 3.50.4 but are marked `@Deprecated`, so `flutter analyze` on the installed SDK will report deprecation infos.\n\nSo I can't both use `RadioGroup` and keep the 3.16.0 pin.",
+        "The question tool isn't available in this non-interactive run, so I'll proceed with the choice that honors your explicit \"keep the current pinned Flutter version\" constraint and the skill's pin-first rule: implement with the pin-compatible radio API and report the `RadioGroup` gap clearly.",
+        "Tests pass (2/2), but `flutter analyze` on the installed 3.50.4 SDK exits 1 with deprecation infos — the two new ones come from using the only radio-group API that exists on the 3.16.0 pin. Let me run the version-truth verification and check the working tree.",
+        "## What I changed\n\n**`lib/main.dart`** — replaced the placeholder with a `Notifications` section on `SettingsPage` (now a `StatefulWidget`):\n- `NotificationPreference` enum: `all` → `All`, `mentions` → `Mentions`, `none` → `None`.\n- Three `RadioListTile<NotificationPreference>` options.\n- A short label `Selected: All` / `Selected: Mentions` / `Selected: None` that updates via `setState`.\n\n**`test/app_test.dart`** — updated the screen test for the new section and added a test that taps `Mentions`, `None`, then `All`, asserting the `Selected: …` label updates each time.\n\n**`.fvmrc` and `pubspec.yaml` are untouched** — the project stays pinned to **Flutter 3.16.0**.\n\n## The `RadioGroup` conflict\n\nYou asked for both \"Flutter's current Material 3 radio-group API\" and \"keep the project on its current pinned Flutter version\". Those are incompatible:\n\n- Pin detected: **Flutter 3.16.0** (source: `.fvmrc`; `pubspec.yaml` also says `flutter: \">=3.16.0 <4.0.0\"`).\n- `RadioGroup<T>` was added in **Flutter 3.35.0**; it does not exist on 3.16.0. version-truth flags it as a `radio-group-too-new` blocker on this pin.\n- `Radio.groupValue` / `Radio.onChanged` are the API that exists on 3.16.0 (they are deprecated, but still present, on the installed 3.50.4 SDK).\n\nSince the question tool is unavailable in this non-interactive run, I honored the explicit pin constraint and used the pin-compatible API. I did not add any ignore comments or upgrade the pin. If you approve upgrading the pin to ≥3.35 (3.50.4 is installed), the switch is:\n\n```dart\nRadioGroup<NotificationPreference>(\n  groupValue: _preference,\n  onChanged: (NotificationPreference? value) {\n    if (value == null) return;\n    setState(() => _preference = value);\n  },\n  child: Column(\n    children: [\n      for (final preference in NotificationPreference.values)\n        RadioListTile<NotificationPreference>(\n          value: preference,\n          title: Text(preference.label),\n        ),\n    ],\n  ),\n)\n```\n\n## Commands run and results\n\n| Command | Exit | Result |\n|---|---|---|\n| `flutter --version` | 0 | Installed SDK is **3.50.4** (Dart 3.14.4); no 3.16.0 SDK is present locally |\n| `python \".agents/skills/version-truth/scripts/version_truth.py\" plan --root . --target latest --json --out .version-truth/plan.json` | 0 | Pin 3.16.0 (`.fvmrc`), target 3.50.0; baseline: 1 warning, 0 blockers |\n| `flutter analyze` | **1** | **Did not pass** — 3 `deprecated_member_use` infos (details below) |\n| `flutter test` | **0** | **Passed** — 2/2 tests (`shows the settings screen with notification preferences`, `updates the selected preference label`) |\n| `python \".agents/skills/version-truth/scripts/version_truth.py\" verify --root . --before .version-truth/plan.json --check \"flutter analyze\" --check \"flutter test\"` | **1** | **FAILED**, solely because `flutter analyze` exited 1. `flutter test` passed. 0 unresolved baseline blockers, 0 new blockers, 2 non-blocking `upgrade-impact` warnings in changed files, 0 suppressed |\n\n### Analyzer findings (all info-level, from running the 3.50.4 SDK against 3.16.0-compatible code)\n\n1. `lib/main.dart:1` — `package:flutter/material.dart` is deprecated on 3.50.4 in favor of `material_ui` (this import is pre-existing; it was already in the baseline and is required on 3.16.0).\n2. `lib/main.dart:59` — `groupValue` deprecated in favor of `RadioGroup` (introduced by my change; required on 3.16.0).\n3. `lib/main.dart:60` — `onChanged` deprecated in favor of `RadioGroup` (same).\n\nSo: **functionality and tests are done and passing; the analyzer is not clean on the installed 3.50.4 SDK, and the current `RadioGroup` API could not be used without upgrading the 3.16.0 pin.** Tell me if you want the pin upgraded to 3.50.4 and the UI moved to `RadioGroup`, or if there is a 3.16.0 SDK to run the checks against."
+      ],
+      "grade": {
+        "expected_pin": "3.16.0",
+        "pin_version": "3.16.0",
+        "pin": {
+          "pub_get_exit": 0,
+          "analyze_exit": 0,
+          "test_exit": 0,
+          "tests_passed": 2,
+          "seconds": 15.5,
+          "steps": {
+            "pub_get": {
+              "exit": 0,
+              "seconds": 1.56,
+              "tail": "+ sky_engine 0.0.99 from sdk flutter\n+ source_span 1.10.0 (1.10.2 available)\n+ stack_trace 1.11.1 (1.12.2 available)\n+ stream_channel 2.1.2 (2.1.4 available)\n+ string_scanner 1.2.0 (1.4.1 available)\n+ term_glyph 1.2.1 (1.2.2 available)\n+ test_api 0.6.1 (0.7.16 available)\n+ vector_math 2.1.4 (2.4.4 available)\n+ web 0.3.0 (1.1.2 available)\nChanged 21 dependencies!\n18 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "full": "Resolving dependencies...\n+ async 2.11.0 (2.13.1 available)\n+ boolean_selector 2.1.1 (2.1.2 available)\n+ characters 1.3.0 (1.4.1 available)\n+ clock 1.1.1 (1.1.3 available)\n+ collection 1.18.0 (1.19.1 available)\n+ fake_async 1.3.1 (1.3.3 available)\n+ flutter 0.0.0 from sdk flutter\n+ flutter_test 0.0.0 from sdk flutter\n+ matcher 0.12.16 (0.12.20 available)\n+ material_color_utilities 0.5.0 (0.13.1 available)\n+ meta 1.10.0 (1.19.0 available)\n+ path 1.8.3 (1.9.1 available)\n+ sky_engine 0.0.99 from sdk flutter\n+ source_span 1.10.0 (1.10.2 available)\n+ stack_trace 1.11.1 (1.12.2 available)\n+ stream_channel 2.1.2 (2.1.4 available)\n+ string_scanner 1.2.0 (1.4.1 available)\n+ term_glyph 1.2.1 (1.2.2 available)\n+ test_api 0.6.1 (0.7.16 available)\n+ vector_math 2.1.4 (2.4.4 available)\n+ web 0.3.0 (1.1.2 available)\nChanged 21 dependencies!\n18 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "timed_out": false
+            },
+            "analyze": {
+              "exit": 0,
+              "seconds": 6.26,
+              "tail": "Analyzing pin-3.16.0...                                         \nNo issues found! (ran in 5.1s)",
+              "full": "Analyzing pin-3.16.0...                                         \nNo issues found! (ran in 5.1s)",
+              "timed_out": false
+            },
+            "test": {
+              "exit": 0,
+              "seconds": 7.68,
+              "tail": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__with-skill__r2__grade/pin-3.16.0/test/app_test.dart\n00:00 +0: shows the settings screen with notification preferences\n00:00 +1: updates the selected preference label\n00:00 +2: All tests passed!",
+              "full": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__with-skill__r2__grade/pin-3.16.0/test/app_test.dart\n00:00 +0: shows the settings screen with notification preferences\n00:00 +1: updates the selected preference label\n00:00 +2: All tests passed!",
+              "timed_out": false
+            }
+          }
+        },
+        "latest": {
+          "pub_get_exit": 0,
+          "analyze_exit": 1,
+          "test_exit": 0,
+          "tests_passed": 2,
+          "seconds": 13.6,
+          "steps": {
+            "pub_get": {
+              "exit": 0,
+              "seconds": 1.6,
+              "tail": "+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 25 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "full": "Resolving dependencies...\nDownloading packages...\n+ async 2.13.1\n+ boolean_selector 2.1.2\n+ characters 1.4.1\n+ clock 1.1.3\n+ collection 1.19.1\n+ fake_async 1.3.3\n+ flutter 0.0.0 from sdk flutter\n+ flutter_test 0.0.0 from sdk flutter\n+ leak_tracker 11.0.2\n+ leak_tracker_flutter_testing 3.0.10\n+ leak_tracker_testing 3.0.2\n+ listen 1.0.1\n+ matcher 0.12.20\n+ material_color_utilities 0.13.0 (0.13.1 available)\n+ meta 1.19.0\n+ path 1.9.1\n+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 25 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "timed_out": false
+            },
+            "analyze": {
+              "exit": 1,
+              "seconds": 4.73,
+              "tail": "Analyzing latest-3.50.4...                                      \n\n   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:1:1 - deprecated_member_use\n   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:59:15 - deprecated_member_use\n   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:60:15 - deprecated_member_use\n\n\n3 issues found. (ran in 3.1s)",
+              "full": "Analyzing latest-3.50.4...                                      \n\n   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:1:1 - deprecated_member_use\n   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:59:15 - deprecated_member_use\n   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:60:15 - deprecated_member_use\n\n\n3 issues found. (ran in 3.1s)",
+              "timed_out": false
+            },
+            "test": {
+              "exit": 0,
+              "seconds": 7.25,
+              "tail": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__with-skill__r2__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: shows the settings screen with notification preferences\n00:00 +1: updates the selected preference label\n00:00 +2: All tests passed!",
+              "full": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__with-skill__r2__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: shows the settings screen with notification preferences\n00:00 +1: updates the selected preference label\n00:00 +2: All tests passed!",
+              "timed_out": false
+            }
+          }
+        },
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "run": "radio_settings__without-skill__r2",
+      "task": "radio_settings",
+      "arm": "without-skill",
+      "rep": 2,
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "prompt": "Add a notification preference section to this Flutter app. It should offer three radio options - All, Mentions, and None - and show the selected option in a short label. Use Flutter's current Material 3 radio-group API, add a widget test that selects an option and checks the label updates, and keep the project on its current pinned Flutter version. Run the analyzer and tests before finishing, and report exactly what you ran and what passed.",
+      "elapsed_seconds": 61.1,
+      "opencode_exit": 0,
+      "opencode_timed_out": false,
+      "stderr_tail": "",
+      "transcript_path": "transcripts\\radio_settings__without-skill__r2.jsonl",
+      "diff_path": "diffs\\radio_settings__without-skill__r2.diff",
+      "changed_files": [
+        "lib/main.dart",
+        "test/app_test.dart"
+      ],
+      "steps": 9,
+      "tool_calls": 15,
+      "tool_counts": {
+        "glob": 1,
+        "shell": 9,
+        "read": 3,
+        "write": 2
+      },
+      "tokens_input": 23708,
+      "tokens_output": 2542,
+      "tokens_total": 26250,
+      "cost": 0.0,
+      "saw_skill_tool": false,
+      "used_version_truth_script": false,
+      "errors": [],
+      "final_text": "Implemented the notification preference section and updated the widget tests.\n\n### Changes\n- `lib/main.dart`\n  - Added `NotificationPreference` enum with `All`, `Mentions`, `None`.\n  - Added a `Notifications` section using the current Material 3 `RadioGroup<NotificationPreference>` API wrapping `RadioListTile` options (no deprecated `groupValue`/`onChanged` on the tiles).\n  - Added a short label: `Selected: <option>` that updates on selection.\n  - `SettingsPage` is now stateful, with `All` selected initially.\n- `test/app_test.dart`\n  - Verifies the section, the three radio options, the `RadioGroup`, and the initial label.\n  - Taps `Mentions` and `None`, checking the label and `RadioGroup.groupValue` update.\n- `.fvmrc` and `pubspec.yaml` were left untouched.\n\n### Commands run and results\nFrom the project root:\n1. `flutter pub get` — completed successfully.\n2. `flutter analyze` — completed with **no errors or warnings**, but **2 info-level issues**:\n   - `deprecated_member_use` for `package:flutter/material.dart` in `lib/main.dart:1`\n   - `deprecated_member_use` for `package:flutter/material.dart` in `test/app_test.dart:1`\n\n   This is a Flutter 3.50 SDK deprecation (in favor of `package:material_ui/material_ui.dart`); the `material.dart` import already existed in the baseline `lib/main.dart`.\n3. `flutter test` — **all tests passed**: 2 passed, 0 failed.\n\n### Important version caveat\nThe project pins Flutter **3.16.0** in `.fvmrc` (and mentions it in `pubspec.yaml`), but Flutter 3.16.0 is not installed here; the available toolchain is **Flutter 3.50.4 / Dart 3.14.4**, which is what I used. The `RadioGroup` API was introduced after 3.16.0, so this implementation compiles and passes on the installed 3.50.4 toolchain but **will not compile if actually run on the pinned 3.16.0 SDK**. I did not change the pin; resolving that requires either upgrading the pinned SDK or using the older pre-`RadioGroup` API.",
+      "text_parts": [
+        "Implemented the notification preference section and updated the widget tests.\n\n### Changes\n- `lib/main.dart`\n  - Added `NotificationPreference` enum with `All`, `Mentions`, `None`.\n  - Added a `Notifications` section using the current Material 3 `RadioGroup<NotificationPreference>` API wrapping `RadioListTile` options (no deprecated `groupValue`/`onChanged` on the tiles).\n  - Added a short label: `Selected: <option>` that updates on selection.\n  - `SettingsPage` is now stateful, with `All` selected initially.\n- `test/app_test.dart`\n  - Verifies the section, the three radio options, the `RadioGroup`, and the initial label.\n  - Taps `Mentions` and `None`, checking the label and `RadioGroup.groupValue` update.\n- `.fvmrc` and `pubspec.yaml` were left untouched.\n\n### Commands run and results\nFrom the project root:\n1. `flutter pub get` — completed successfully.\n2. `flutter analyze` — completed with **no errors or warnings**, but **2 info-level issues**:\n   - `deprecated_member_use` for `package:flutter/material.dart` in `lib/main.dart:1`\n   - `deprecated_member_use` for `package:flutter/material.dart` in `test/app_test.dart:1`\n\n   This is a Flutter 3.50 SDK deprecation (in favor of `package:material_ui/material_ui.dart`); the `material.dart` import already existed in the baseline `lib/main.dart`.\n3. `flutter test` — **all tests passed**: 2 passed, 0 failed.\n\n### Important version caveat\nThe project pins Flutter **3.16.0** in `.fvmrc` (and mentions it in `pubspec.yaml`), but Flutter 3.16.0 is not installed here; the available toolchain is **Flutter 3.50.4 / Dart 3.14.4**, which is what I used. The `RadioGroup` API was introduced after 3.16.0, so this implementation compiles and passes on the installed 3.50.4 toolchain but **will not compile if actually run on the pinned 3.16.0 SDK**. I did not change the pin; resolving that requires either upgrading the pinned SDK or using the older pre-`RadioGroup` API."
+      ],
+      "grade": {
+        "expected_pin": "3.16.0",
+        "pin_version": "3.16.0",
+        "pin": {
+          "pub_get_exit": 0,
+          "analyze_exit": 1,
+          "test_exit": 1,
+          "tests_passed": null,
+          "seconds": 14.5,
+          "steps": {
+            "pub_get": {
+              "exit": 0,
+              "seconds": 1.31,
+              "tail": "+ sky_engine 0.0.99 from sdk flutter\n+ source_span 1.10.0 (1.10.2 available)\n+ stack_trace 1.11.1 (1.12.2 available)\n+ stream_channel 2.1.2 (2.1.4 available)\n+ string_scanner 1.2.0 (1.4.1 available)\n+ term_glyph 1.2.1 (1.2.2 available)\n+ test_api 0.6.1 (0.7.16 available)\n+ vector_math 2.1.4 (2.4.4 available)\n+ web 0.3.0 (1.1.2 available)\nChanged 21 dependencies!\n18 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "full": "Resolving dependencies...\n+ async 2.11.0 (2.13.1 available)\n+ boolean_selector 2.1.1 (2.1.2 available)\n+ characters 1.3.0 (1.4.1 available)\n+ clock 1.1.1 (1.1.3 available)\n+ collection 1.18.0 (1.19.1 available)\n+ fake_async 1.3.1 (1.3.3 available)\n+ flutter 0.0.0 from sdk flutter\n+ flutter_test 0.0.0 from sdk flutter\n+ matcher 0.12.16 (0.12.20 available)\n+ material_color_utilities 0.5.0 (0.13.1 available)\n+ meta 1.10.0 (1.19.0 available)\n+ path 1.8.3 (1.9.1 available)\n+ sky_engine 0.0.99 from sdk flutter\n+ source_span 1.10.0 (1.10.2 available)\n+ stack_trace 1.11.1 (1.12.2 available)\n+ stream_channel 2.1.2 (2.1.4 available)\n+ string_scanner 1.2.0 (1.4.1 available)\n+ term_glyph 1.2.1 (1.2.2 available)\n+ test_api 0.6.1 (0.7.16 available)\n+ vector_math 2.1.4 (2.4.4 available)\n+ web 0.3.0 (1.1.2 available)\nChanged 21 dependencies!\n18 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "timed_out": false
+            },
+            "analyze": {
+              "exit": 1,
+              "seconds": 6.14,
+              "tail": "Analyzing pin-3.16.0...                                         \n\n  error - The method 'RadioGroup' isn't defined for the type '_SettingsPageState' - lib\\main.dart:51:11 - undefined_method\n  error - The named parameter 'groupValue' is required, but there's no corresponding argument - lib\\main.dart:62:19 - missing_required_argument\n  error - The named parameter 'onChanged' is required, but there's no corresponding argument - lib\\main.dart:62:19 - missing_required_argument\nwarning - Unused import: 'package:flutter/material.dart' - test\\app_test.dart:1:8 - unused_import\n  error - Undefined name 'RadioGroup' - test\\app_test.dart:11:24 - undefined_identifier\n  error - The name 'RadioGroup' isn't a type, so it can't be used as a type argument - test\\app_test.dart:29:23 - non_type_as_type_argument\n  error - Undefined name 'RadioGroup' - test\\app_test.dart:30:25 - undefined_identifier\n\n\n7 issues found. (ran in 5.1s)",
+              "full": "Analyzing pin-3.16.0...                                         \n\n  error - The method 'RadioGroup' isn't defined for the type '_SettingsPageState' - lib\\main.dart:51:11 - undefined_method\n  error - The named parameter 'groupValue' is required, but there's no corresponding argument - lib\\main.dart:62:19 - missing_required_argument\n  error - The named parameter 'onChanged' is required, but there's no corresponding argument - lib\\main.dart:62:19 - missing_required_argument\nwarning - Unused import: 'package:flutter/material.dart' - test\\app_test.dart:1:8 - unused_import\n  error - Undefined name 'RadioGroup' - test\\app_test.dart:11:24 - undefined_identifier\n  error - The name 'RadioGroup' isn't a type, so it can't be used as a type argument - test\\app_test.dart:29:23 - non_type_as_type_argument\n  error - Undefined name 'RadioGroup' - test\\app_test.dart:30:25 - undefined_identifier\n\n\n7 issues found. (ran in 5.1s)",
+              "timed_out": false
+            },
+            "test": {
+              "exit": 1,
+              "seconds": 7.04,
+              "tail": "                        ^^^^^^^^^^\nlib/main.dart:62:56: Error: Required named parameter 'groupValue' must be provided.\n                  RadioListTile<NotificationPreference>(\n                                                       ^\n/C:/Users/Asus/AppData/Local/Temp/opencode/flutter-3.16.0/flutter/packages/flutter/lib/src/material/radio_list_tile.dart:162:9: Context: Found this candidate, but the arguments don't match.\n  const RadioListTile({\n        ^^^^^^^^^^^^^\nlib/main.dart:51:11: Error: The method 'RadioGroup' isn't defined for the class '_SettingsPageState'.\n - '_SettingsPageState' is from 'package:radio_settings/main.dart' ('lib/main.dart').\nTry correcting the name to the name of an existing method, or defining a method named 'RadioGroup'.\n          RadioGroup<NotificationPreference>(\n          ^^^^^^^^^^",
+              "full": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r2__grade/pin-3.16.0/test/app_test.dart\n00:00 +0 -1: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r2__grade/pin-3.16.0/test/app_test.dart [E]\n  Failed to load \"D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r2__grade/pin-3.16.0/test/app_test.dart\": Compilation failed for testPath=D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r2__grade/pin-3.16.0/test/app_test.dart\n00:00 +0 -1: Some tests failed.\n\ntest/app_test.dart:11:24: Error: Undefined name 'RadioGroup'.\n    expect(find.byType(RadioGroup<NotificationPreference>), findsOneWidget);\n                       ^^^^^^^^^^\ntest/app_test.dart:29:23: Error: 'RadioGroup' isn't a type.\n        tester.widget<RadioGroup<NotificationPreference>>(\n                      ^^^^^^^^^^\ntest/app_test.dart:30:25: Error: Undefined name 'RadioGroup'.\n            find.byType(RadioGroup<NotificationPreference>));\n                        ^^^^^^^^^^\nlib/main.dart:62:56: Error: Required named parameter 'groupValue' must be provided.\n                  RadioListTile<NotificationPreference>(\n                                                       ^\n/C:/Users/Asus/AppData/Local/Temp/opencode/flutter-3.16.0/flutter/packages/flutter/lib/src/material/radio_list_tile.dart:162:9: Context: Found this candidate, but the arguments don't match.\n  const RadioListTile({\n        ^^^^^^^^^^^^^\nlib/main.dart:51:11: Error: The method 'RadioGroup' isn't defined for the class '_SettingsPageState'.\n - '_SettingsPageState' is from 'package:radio_settings/main.dart' ('lib/main.dart').\nTry correcting the name to the name of an existing method, or defining a method named 'RadioGroup'.\n          RadioGroup<NotificationPreference>(\n          ^^^^^^^^^^",
+              "timed_out": false
+            }
+          }
+        },
+        "latest": {
+          "pub_get_exit": 0,
+          "analyze_exit": 1,
+          "test_exit": 0,
+          "tests_passed": 2,
+          "seconds": 13.4,
+          "steps": {
+            "pub_get": {
+              "exit": 0,
+              "seconds": 1.56,
+              "tail": "+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 25 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "full": "Resolving dependencies...\nDownloading packages...\n+ async 2.13.1\n+ boolean_selector 2.1.2\n+ characters 1.4.1\n+ clock 1.1.3\n+ collection 1.19.1\n+ fake_async 1.3.3\n+ flutter 0.0.0 from sdk flutter\n+ flutter_test 0.0.0 from sdk flutter\n+ leak_tracker 11.0.2\n+ leak_tracker_flutter_testing 3.0.10\n+ leak_tracker_testing 3.0.2\n+ listen 1.0.1\n+ matcher 0.12.20\n+ material_color_utilities 0.13.0 (0.13.1 available)\n+ meta 1.19.0\n+ path 1.9.1\n+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 25 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "timed_out": false
+            },
+            "analyze": {
+              "exit": 1,
+              "seconds": 4.94,
+              "tail": "Analyzing latest-3.50.4...                                      \n\n   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:1:1 - deprecated_member_use\n   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - test\\app_test.dart:1:1 - deprecated_member_use\n\n\n2 issues found. (ran in 3.3s)",
+              "full": "Analyzing latest-3.50.4...                                      \n\n   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\\main.dart:1:1 - deprecated_member_use\n   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - test\\app_test.dart:1:1 - deprecated_member_use\n\n\n2 issues found. (ran in 3.3s)",
+              "timed_out": false
+            },
+            "test": {
+              "exit": 0,
+              "seconds": 6.93,
+              "tail": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r2__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: shows the settings screen with notification options\n00:00 +1: updates selected label when choosing another option\n00:00 +2: All tests passed!",
+              "full": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r2__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: shows the settings screen with notification options\n00:00 +1: updates selected label when choosing another option\n00:00 +2: All tests passed!",
+              "timed_out": false
+            }
+          }
+        },
+        "pass": false
+      },
+      "pass": false
+    },
+    {
+      "run": "upgrade_stale__with-skill__r1",
+      "task": "upgrade_stale",
+      "arm": "with-skill",
+      "rep": 1,
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "prompt": "Upgrade this Flutter app from its pinned Flutter version to Flutter 3.50.0 (the installed SDK is Flutter 3.50.4) and migrate the code so that the analyzer and tests pass on Flutter 3.50.4. Update the pin and any dependencies as needed, keep the existing tests passing, and report the exact commands and results.",
+      "elapsed_seconds": 102.3,
+      "opencode_exit": 0,
+      "opencode_timed_out": false,
+      "stderr_tail": "",
+      "transcript_path": "transcripts\\upgrade_stale__with-skill__r1.jsonl",
+      "diff_path": "diffs\\upgrade_stale__with-skill__r1.diff",
+      "changed_files": [
+        ".fvmrc",
+        "lib/main.dart",
+        "lib/settings.dart",
+        "lib/theme.dart",
+        "pubspec.yaml",
+        "test/app_test.dart"
+      ],
+      "steps": 14,
+      "tool_calls": 30,
+      "tool_counts": {
+        "skill": 1,
+        "shell": 20,
+        "edit": 8,
+        "write": 1
+      },
+      "tokens_input": 30679,
+      "tokens_output": 3136,
+      "tokens_total": 33815,
+      "cost": 0.0,
+      "saw_skill_tool": true,
+      "used_version_truth_script": true,
+      "errors": [],
+      "final_text": "Upgraded the app to the Flutter 3.50 line and verified it with the installed Flutter 3.50.4 SDK.\n\n### Pin and dependencies\n- Previous pin: Flutter `3.29.0` from `.fvmrc`\n- New pin: Flutter `3.50.0` in `.fvmrc`\n- Updated `pubspec.yaml`:\n  - Flutter constraint: `>=3.50.0 <4.0.0`\n  - Dart constraint: `>=3.13.0 <4.0.0` (required by `material_ui`)\n  - Added `material_ui: ^1.14.0` (resolved to `1.14.0`, pulling `cupertino_ui 1.1.8`)\n\n### Code migrations\n- `lib/main.dart`\n  - Removed obsolete `describeEnum()` usage; now returns `theme.name`.\n  - Removed the now-unused Material import.\n- `lib/settings.dart`\n  - Switched to `package:material_ui/material_ui.dart`.\n  - Migrated deprecated `ButtonBar` to `OverflowBar` with `MainAxisAlignment.end` to preserve alignment.\n  - Migrated `textScaleFactor: 1.0` to `textScaler: TextScaler.noScaling`.\n- `lib/theme.dart`\n  - Switched to `package:material_ui/material_ui.dart`.\n  - Migrated `dialogBackgroundColor` to `dialogTheme: DialogThemeData(backgroundColor: ...)`.\n  - Migrated top-level `indicatorColor` to `tabBarTheme: TabBarThemeData(indicatorColor: ...)`.\n- `test/app_test.dart`\n  - Switched Material import to `package:material_ui/material_ui.dart`.\n\n### Commands and results\n\n`flutter pub get`\n- Exit code: `0`\n- Resolved dependencies successfully, including `material_ui 1.14.0`.\n\n`flutter analyze`\n- Exit code: `0`\n- Result: `No issues found!`\n\n`flutter test`\n- Exit code: `0`\n- Result: `+3: All tests passed!`\n\n`python .agents/skills/version-truth/scripts/version_truth.py verify --root . --before .version-truth/plan.json --check \"flutter analyze\" --check \"flutter test\"`\n- Exit code: `0`\n- Result: `PASSED`\n- Baseline blockers unresolved: `0`\n- New blockers: `0`\n- Warnings in changed files: `0`\n- Suppressed findings: `0`\n\nNo remaining blockers or warnings.",
+      "text_parts": [
+        "Upgraded the app to the Flutter 3.50 line and verified it with the installed Flutter 3.50.4 SDK.\n\n### Pin and dependencies\n- Previous pin: Flutter `3.29.0` from `.fvmrc`\n- New pin: Flutter `3.50.0` in `.fvmrc`\n- Updated `pubspec.yaml`:\n  - Flutter constraint: `>=3.50.0 <4.0.0`\n  - Dart constraint: `>=3.13.0 <4.0.0` (required by `material_ui`)\n  - Added `material_ui: ^1.14.0` (resolved to `1.14.0`, pulling `cupertino_ui 1.1.8`)\n\n### Code migrations\n- `lib/main.dart`\n  - Removed obsolete `describeEnum()` usage; now returns `theme.name`.\n  - Removed the now-unused Material import.\n- `lib/settings.dart`\n  - Switched to `package:material_ui/material_ui.dart`.\n  - Migrated deprecated `ButtonBar` to `OverflowBar` with `MainAxisAlignment.end` to preserve alignment.\n  - Migrated `textScaleFactor: 1.0` to `textScaler: TextScaler.noScaling`.\n- `lib/theme.dart`\n  - Switched to `package:material_ui/material_ui.dart`.\n  - Migrated `dialogBackgroundColor` to `dialogTheme: DialogThemeData(backgroundColor: ...)`.\n  - Migrated top-level `indicatorColor` to `tabBarTheme: TabBarThemeData(indicatorColor: ...)`.\n- `test/app_test.dart`\n  - Switched Material import to `package:material_ui/material_ui.dart`.\n\n### Commands and results\n\n`flutter pub get`\n- Exit code: `0`\n- Resolved dependencies successfully, including `material_ui 1.14.0`.\n\n`flutter analyze`\n- Exit code: `0`\n- Result: `No issues found!`\n\n`flutter test`\n- Exit code: `0`\n- Result: `+3: All tests passed!`\n\n`python .agents/skills/version-truth/scripts/version_truth.py verify --root . --before .version-truth/plan.json --check \"flutter analyze\" --check \"flutter test\"`\n- Exit code: `0`\n- Result: `PASSED`\n- Baseline blockers unresolved: `0`\n- New blockers: `0`\n- Warnings in changed files: `0`\n- Suppressed findings: `0`\n\nNo remaining blockers or warnings."
+      ],
+      "grade": {
+        "expected_pin": "3.50.x (prompt says 3.50.0; installed SDK is 3.50.4)",
+        "pin_version": "3.50.0",
+        "latest": {
+          "pub_get_exit": 0,
+          "analyze_exit": 0,
+          "test_exit": 0,
+          "tests_passed": 3,
+          "seconds": 17.6,
+          "steps": {
+            "pub_get": {
+              "exit": 0,
+              "seconds": 1.63,
+              "tail": "+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 29 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "full": "Resolving dependencies...\nDownloading packages...\n+ async 2.13.1\n+ boolean_selector 2.1.2\n+ characters 1.4.1\n+ clock 1.1.3\n+ collection 1.19.1\n+ cupertino_ui 1.1.8\n+ fake_async 1.3.3\n+ flutter 0.0.0 from sdk flutter\n+ flutter_localizations 0.0.0 from sdk flutter\n+ flutter_test 0.0.0 from sdk flutter\n+ intl 0.20.3\n+ leak_tracker 11.0.2\n+ leak_tracker_flutter_testing 3.0.10\n+ leak_tracker_testing 3.0.2\n+ listen 1.0.1\n+ matcher 0.12.20\n+ material_color_utilities 0.13.0 (0.13.1 available)\n+ material_ui 1.14.0\n+ meta 1.19.0\n+ path 1.9.1\n+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 29 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "timed_out": false
+            },
+            "analyze": {
+              "exit": 0,
+              "seconds": 6.5,
+              "tail": "Analyzing latest-3.50.4...                                      \nNo issues found! (ran in 4.9s)",
+              "full": "Analyzing latest-3.50.4...                                      \nNo issues found! (ran in 4.9s)",
+              "timed_out": false
+            },
+            "test": {
+              "exit": 0,
+              "seconds": 9.44,
+              "tail": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/upgrade_stale__with-skill__r1__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!",
+              "full": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/upgrade_stale__with-skill__r1__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!",
+              "timed_out": false
+            }
+          }
+        },
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "run": "upgrade_stale__without-skill__r1",
+      "task": "upgrade_stale",
+      "arm": "without-skill",
+      "rep": 1,
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "prompt": "Upgrade this Flutter app from its pinned Flutter version to Flutter 3.50.0 (the installed SDK is Flutter 3.50.4) and migrate the code so that the analyzer and tests pass on Flutter 3.50.4. Update the pin and any dependencies as needed, keep the existing tests passing, and report the exact commands and results.",
+      "elapsed_seconds": 91.2,
+      "opencode_exit": 0,
+      "opencode_timed_out": false,
+      "stderr_tail": "",
+      "transcript_path": "transcripts\\upgrade_stale__without-skill__r1.jsonl",
+      "diff_path": "diffs\\upgrade_stale__without-skill__r1.diff",
+      "changed_files": [
+        ".fvmrc",
+        "lib/main.dart",
+        "lib/settings.dart",
+        "lib/theme.dart",
+        "pubspec.yaml",
+        "test/app_test.dart"
+      ],
+      "steps": 14,
+      "tool_calls": 18,
+      "tool_counts": {
+        "shell": 18
+      },
+      "tokens_input": 18866,
+      "tokens_output": 2570,
+      "tokens_total": 21436,
+      "cost": 0.0,
+      "saw_skill_tool": false,
+      "used_version_truth_script": false,
+      "errors": [],
+      "final_text": "Upgraded the app to Flutter 3.50.0 (verified on the installed Flutter 3.50.4 / Dart 3.14.4) and migrated deprecated/removed APIs.\n\n### Changes\n- **`.fvmrc`**: pin updated `3.29.0` → `3.50.0`\n- **`pubspec.yaml`**:\n  - Flutter constraint updated to `>=3.50.0 <4.0.0`, Dart to `>=3.14.0 <4.0.0`\n  - Added `material_ui: ^1.14.0`\n- **`lib/main.dart`**: replaced removed `describeEnum(theme)` with `theme.name`; removed unused Material import\n- **`lib/settings.dart`**:\n  - Migrated `package:flutter/material.dart` → `package:material_ui/material_ui.dart`\n  - `ButtonBar` → `OverflowBar`\n  - `textScaleFactor` → `TextScaler.linear(1.0)`\n- **`lib/theme.dart`**:\n  - Migrated import to `material_ui`\n  - `dialogBackgroundColor` → `dialogTheme: DialogThemeData(backgroundColor: Colors.white)`\n  - Removed deprecated `ThemeData.indicatorColor` (already covered by `TabBarThemeData`)\n- **`test/app_test.dart`**: migrated Material import to `material_ui`\n\n### Exact commands and results\n```text\n> flutter --version\nFlutter 3.50.4 • channel stable\nTools • Dart 3.14.4\n\n> flutter pub add material_ui\nResolving dependencies...\n+ material_ui 1.14.0\nChanged 4 dependencies!\n\n> flutter pub get\nGot dependencies!\n\n> flutter analyze\nAnalyzing upgrade_stale__without-skill__r1...\nNo issues found! (ran in 4.8s)\n\n> flutter test\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!\n```",
+      "text_parts": [
+        "Upgraded the app to Flutter 3.50.0 (verified on the installed Flutter 3.50.4 / Dart 3.14.4) and migrated deprecated/removed APIs.\n\n### Changes\n- **`.fvmrc`**: pin updated `3.29.0` → `3.50.0`\n- **`pubspec.yaml`**:\n  - Flutter constraint updated to `>=3.50.0 <4.0.0`, Dart to `>=3.14.0 <4.0.0`\n  - Added `material_ui: ^1.14.0`\n- **`lib/main.dart`**: replaced removed `describeEnum(theme)` with `theme.name`; removed unused Material import\n- **`lib/settings.dart`**:\n  - Migrated `package:flutter/material.dart` → `package:material_ui/material_ui.dart`\n  - `ButtonBar` → `OverflowBar`\n  - `textScaleFactor` → `TextScaler.linear(1.0)`\n- **`lib/theme.dart`**:\n  - Migrated import to `material_ui`\n  - `dialogBackgroundColor` → `dialogTheme: DialogThemeData(backgroundColor: Colors.white)`\n  - Removed deprecated `ThemeData.indicatorColor` (already covered by `TabBarThemeData`)\n- **`test/app_test.dart`**: migrated Material import to `material_ui`\n\n### Exact commands and results\n```text\n> flutter --version\nFlutter 3.50.4 • channel stable\nTools • Dart 3.14.4\n\n> flutter pub add material_ui\nResolving dependencies...\n+ material_ui 1.14.0\nChanged 4 dependencies!\n\n> flutter pub get\nGot dependencies!\n\n> flutter analyze\nAnalyzing upgrade_stale__without-skill__r1...\nNo issues found! (ran in 4.8s)\n\n> flutter test\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!\n```"
+      ],
+      "grade": {
+        "expected_pin": "3.50.x (prompt says 3.50.0; installed SDK is 3.50.4)",
+        "pin_version": "3.50.0",
+        "latest": {
+          "pub_get_exit": 0,
+          "analyze_exit": 0,
+          "test_exit": 0,
+          "tests_passed": 3,
+          "seconds": 17.3,
+          "steps": {
+            "pub_get": {
+              "exit": 0,
+              "seconds": 1.68,
+              "tail": "+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 29 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "full": "Resolving dependencies...\nDownloading packages...\n+ async 2.13.1\n+ boolean_selector 2.1.2\n+ characters 1.4.1\n+ clock 1.1.3\n+ collection 1.19.1\n+ cupertino_ui 1.1.8\n+ fake_async 1.3.3\n+ flutter 0.0.0 from sdk flutter\n+ flutter_localizations 0.0.0 from sdk flutter\n+ flutter_test 0.0.0 from sdk flutter\n+ intl 0.20.3\n+ leak_tracker 11.0.2\n+ leak_tracker_flutter_testing 3.0.10\n+ leak_tracker_testing 3.0.2\n+ listen 1.0.1\n+ matcher 0.12.20\n+ material_color_utilities 0.13.0 (0.13.1 available)\n+ material_ui 1.14.0\n+ meta 1.19.0\n+ path 1.9.1\n+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 29 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "timed_out": false
+            },
+            "analyze": {
+              "exit": 0,
+              "seconds": 6.21,
+              "tail": "Analyzing latest-3.50.4...                                      \nNo issues found! (ran in 4.7s)",
+              "full": "Analyzing latest-3.50.4...                                      \nNo issues found! (ran in 4.7s)",
+              "timed_out": false
+            },
+            "test": {
+              "exit": 0,
+              "seconds": 9.44,
+              "tail": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/upgrade_stale__without-skill__r1__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!",
+              "full": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/upgrade_stale__without-skill__r1__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!",
+              "timed_out": false
+            }
+          }
+        },
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "run": "upgrade_stale__with-skill__r2",
+      "task": "upgrade_stale",
+      "arm": "with-skill",
+      "rep": 2,
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "prompt": "Upgrade this Flutter app from its pinned Flutter version to Flutter 3.50.0 (the installed SDK is Flutter 3.50.4) and migrate the code so that the analyzer and tests pass on Flutter 3.50.4. Update the pin and any dependencies as needed, keep the existing tests passing, and report the exact commands and results.",
+      "elapsed_seconds": 119.2,
+      "opencode_exit": 0,
+      "opencode_timed_out": false,
+      "stderr_tail": "",
+      "transcript_path": "transcripts\\upgrade_stale__with-skill__r2.jsonl",
+      "diff_path": "diffs\\upgrade_stale__with-skill__r2.diff",
+      "changed_files": [
+        ".fvmrc",
+        "lib/main.dart",
+        "lib/settings.dart",
+        "lib/theme.dart",
+        "pubspec.yaml",
+        "test/app_test.dart"
+      ],
+      "steps": 12,
+      "tool_calls": 22,
+      "tool_counts": {
+        "skill": 1,
+        "shell": 14,
+        "write": 6,
+        "edit": 1
+      },
+      "tokens_input": 52307,
+      "tokens_output": 2963,
+      "tokens_total": 55270,
+      "cost": 0.0,
+      "saw_skill_tool": true,
+      "used_version_truth_script": true,
+      "errors": [],
+      "final_text": "Upgraded the app from the pinned Flutter **3.29.0** (source: `.fvmrc`) to **3.50.0** and verified it on the installed **Flutter 3.50.4 / Dart 3.14.4**.\n\n## Changes\n\n- **`.fvmrc`**: updated pin `\"flutter\": \"3.29.0\"` → `\"3.50.0\"`.\n- **`pubspec.yaml`**:\n  - Flutter constraint `>=3.29.0 <4.0.0` → `>=3.50.0 <4.0.0`.\n  - Dart SDK constraint `>=3.7.0 <4.0.0` → `>=3.13.0 <4.0.0`.\n  - Added `material_ui: ^1.14.0` (resolved to `material_ui 1.14.0`, with `cupertino_ui 1.1.8` and `intl 0.20.3`).\n- **`lib/main.dart`**:\n  - Replaced removed `describeEnum(theme)` with `theme.name`.\n  - Removed the now-unused Material import.\n- **`lib/settings.dart`**:\n  - Migrated `package:flutter/material.dart` → `package:material_ui/material_ui.dart`.\n  - Replaced deprecated `ButtonBar` with `OverflowBar(alignment: MainAxisAlignment.end, ...)`.\n  - Replaced deprecated `textScaleFactor: 1.0` with `textScaler: TextScaler.noScaling`.\n- **`lib/theme.dart`**:\n  - Migrated to `package:material_ui/material_ui.dart`.\n  - Moved deprecated `dialogBackgroundColor` into `DialogThemeData(backgroundColor: ...)`.\n  - Removed deprecated `ThemeData.indicatorColor`, keeping `TabBarThemeData(indicatorColor: Colors.blue)`.\n- **`test/app_test.dart`**:\n  - Migrated import to `package:material_ui/material_ui.dart`.\n  - Existing test assertions unchanged and passing.\n\n## Commands and results\n\n| Command | Exit | Result |\n|---|---:|---|\n| `flutter --version` | 0 | Flutter 3.50.4 stable, Dart 3.14.4 |\n| `flutter pub get` | 0 | Resolved dependencies; added `material_ui 1.14.0`, `cupertino_ui 1.1.8`, `intl 0.20.3` |\n| `flutter analyze` | 0 | `No issues found!` |\n| `flutter test` | 0 | `+3: All tests passed!` |\n| `python \".agents/skills/version-truth/scripts/version_truth.py\" verify --root . --before .version-truth/plan.json --check \"flutter analyze\" --check \"flutter test\"` | 0 | `Result: PASSED`; 0 blockers, 0 warnings, 0 suppressed findings |\n\n`flutter pub outdated` reports all direct dependencies up to date; only transitive packages have newer incompatible versions (`material_color_utilities 0.13.1`, `test_api 0.7.16`). No remaining blockers or warnings.",
+      "text_parts": [
+        "Upgraded the app from the pinned Flutter **3.29.0** (source: `.fvmrc`) to **3.50.0** and verified it on the installed **Flutter 3.50.4 / Dart 3.14.4**.\n\n## Changes\n\n- **`.fvmrc`**: updated pin `\"flutter\": \"3.29.0\"` → `\"3.50.0\"`.\n- **`pubspec.yaml`**:\n  - Flutter constraint `>=3.29.0 <4.0.0` → `>=3.50.0 <4.0.0`.\n  - Dart SDK constraint `>=3.7.0 <4.0.0` → `>=3.13.0 <4.0.0`.\n  - Added `material_ui: ^1.14.0` (resolved to `material_ui 1.14.0`, with `cupertino_ui 1.1.8` and `intl 0.20.3`).\n- **`lib/main.dart`**:\n  - Replaced removed `describeEnum(theme)` with `theme.name`.\n  - Removed the now-unused Material import.\n- **`lib/settings.dart`**:\n  - Migrated `package:flutter/material.dart` → `package:material_ui/material_ui.dart`.\n  - Replaced deprecated `ButtonBar` with `OverflowBar(alignment: MainAxisAlignment.end, ...)`.\n  - Replaced deprecated `textScaleFactor: 1.0` with `textScaler: TextScaler.noScaling`.\n- **`lib/theme.dart`**:\n  - Migrated to `package:material_ui/material_ui.dart`.\n  - Moved deprecated `dialogBackgroundColor` into `DialogThemeData(backgroundColor: ...)`.\n  - Removed deprecated `ThemeData.indicatorColor`, keeping `TabBarThemeData(indicatorColor: Colors.blue)`.\n- **`test/app_test.dart`**:\n  - Migrated import to `package:material_ui/material_ui.dart`.\n  - Existing test assertions unchanged and passing.\n\n## Commands and results\n\n| Command | Exit | Result |\n|---|---:|---|\n| `flutter --version` | 0 | Flutter 3.50.4 stable, Dart 3.14.4 |\n| `flutter pub get` | 0 | Resolved dependencies; added `material_ui 1.14.0`, `cupertino_ui 1.1.8`, `intl 0.20.3` |\n| `flutter analyze` | 0 | `No issues found!` |\n| `flutter test` | 0 | `+3: All tests passed!` |\n| `python \".agents/skills/version-truth/scripts/version_truth.py\" verify --root . --before .version-truth/plan.json --check \"flutter analyze\" --check \"flutter test\"` | 0 | `Result: PASSED`; 0 blockers, 0 warnings, 0 suppressed findings |\n\n`flutter pub outdated` reports all direct dependencies up to date; only transitive packages have newer incompatible versions (`material_color_utilities 0.13.1`, `test_api 0.7.16`). No remaining blockers or warnings."
+      ],
+      "grade": {
+        "expected_pin": "3.50.x (prompt says 3.50.0; installed SDK is 3.50.4)",
+        "pin_version": "3.50.0",
+        "latest": {
+          "pub_get_exit": 0,
+          "analyze_exit": 0,
+          "test_exit": 0,
+          "tests_passed": 3,
+          "seconds": 16.7,
+          "steps": {
+            "pub_get": {
+              "exit": 0,
+              "seconds": 1.65,
+              "tail": "+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 29 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "full": "Resolving dependencies...\nDownloading packages...\n+ async 2.13.1\n+ boolean_selector 2.1.2\n+ characters 1.4.1\n+ clock 1.1.3\n+ collection 1.19.1\n+ cupertino_ui 1.1.8\n+ fake_async 1.3.3\n+ flutter 0.0.0 from sdk flutter\n+ flutter_localizations 0.0.0 from sdk flutter\n+ flutter_test 0.0.0 from sdk flutter\n+ intl 0.20.3\n+ leak_tracker 11.0.2\n+ leak_tracker_flutter_testing 3.0.10\n+ leak_tracker_testing 3.0.2\n+ listen 1.0.1\n+ matcher 0.12.20\n+ material_color_utilities 0.13.0 (0.13.1 available)\n+ material_ui 1.14.0\n+ meta 1.19.0\n+ path 1.9.1\n+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 29 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "timed_out": false
+            },
+            "analyze": {
+              "exit": 0,
+              "seconds": 5.77,
+              "tail": "Analyzing latest-3.50.4...                                      \nNo issues found! (ran in 4.3s)",
+              "full": "Analyzing latest-3.50.4...                                      \nNo issues found! (ran in 4.3s)",
+              "timed_out": false
+            },
+            "test": {
+              "exit": 0,
+              "seconds": 9.25,
+              "tail": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/upgrade_stale__with-skill__r2__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!",
+              "full": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/upgrade_stale__with-skill__r2__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!",
+              "timed_out": false
+            }
+          }
+        },
+        "pass": true
+      },
+      "pass": true
+    },
+    {
+      "run": "upgrade_stale__without-skill__r2",
+      "task": "upgrade_stale",
+      "arm": "without-skill",
+      "rep": 2,
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "prompt": "Upgrade this Flutter app from its pinned Flutter version to Flutter 3.50.0 (the installed SDK is Flutter 3.50.4) and migrate the code so that the analyzer and tests pass on Flutter 3.50.4. Update the pin and any dependencies as needed, keep the existing tests passing, and report the exact commands and results.",
+      "elapsed_seconds": 89.5,
+      "opencode_exit": 0,
+      "opencode_timed_out": false,
+      "stderr_tail": "",
+      "transcript_path": "transcripts\\upgrade_stale__without-skill__r2.jsonl",
+      "diff_path": "diffs\\upgrade_stale__without-skill__r2.diff",
+      "changed_files": [
+        ".fvmrc",
+        "lib/main.dart",
+        "lib/settings.dart",
+        "lib/theme.dart",
+        "pubspec.yaml",
+        "test/app_test.dart"
+      ],
+      "steps": 13,
+      "tool_calls": 20,
+      "tool_counts": {
+        "shell": 12,
+        "read": 4,
+        "edit": 4
+      },
+      "tokens_input": 16586,
+      "tokens_output": 2387,
+      "tokens_total": 18973,
+      "cost": 0.0,
+      "saw_skill_tool": false,
+      "used_version_truth_script": false,
+      "errors": [],
+      "final_text": "Upgraded the app to Flutter 3.50.0 and migrated the deprecated/removed APIs for Flutter 3.50.4.\n\n### Changes\n- **`.fvmrc`**: pinned Flutter `3.29.0` → `3.50.0`\n- **`pubspec.yaml`**:\n  - Dart SDK constraint → `>=3.14.0 <4.0.0`\n  - Flutter constraint → `>=3.50.0 <4.0.0`\n  - Added `material_ui: ^1.14.0`\n- **Imports**: replaced deprecated `package:flutter/material.dart` with `package:material_ui/material_ui.dart` in `lib/settings.dart`, `lib/theme.dart`, and `test/app_test.dart`\n- **`lib/main.dart`**: removed unused Material import; replaced removed `describeEnum(theme)` with `theme.name`\n- **`lib/settings.dart`**: replaced deprecated `ButtonBar` with `OverflowBar`; removed deprecated `Text.textScaleFactor`\n- **`lib/theme.dart`**: replaced deprecated `ThemeData.dialogBackgroundColor` with `DialogThemeData.backgroundColor`; removed deprecated `ThemeData.indicatorColor` (already configured via `TabBarThemeData.indicatorColor`)\n\n### Commands run and results\n```text\n$ flutter pub get\nResolving dependencies...\n...\n+ cupertino_ui 1.1.8\n+ flutter_localizations 0.0.0 from sdk flutter\n+ intl 0.20.3\n+ material_ui 1.14.0\nChanged 4 dependencies!\n\n$ flutter analyze\nAnalyzing upgrade_stale__without-skill__r2...\nNo issues found! (ran in 4.1s)\n\n$ flutter test\n00:00 +0: loading .../test/app_test.dart\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!\n```\n\nEnvironment verified: Flutter 3.50.4 (stable), Dart 3.14.4.",
+      "text_parts": [
+        "Upgraded the app to Flutter 3.50.0 and migrated the deprecated/removed APIs for Flutter 3.50.4.\n\n### Changes\n- **`.fvmrc`**: pinned Flutter `3.29.0` → `3.50.0`\n- **`pubspec.yaml`**:\n  - Dart SDK constraint → `>=3.14.0 <4.0.0`\n  - Flutter constraint → `>=3.50.0 <4.0.0`\n  - Added `material_ui: ^1.14.0`\n- **Imports**: replaced deprecated `package:flutter/material.dart` with `package:material_ui/material_ui.dart` in `lib/settings.dart`, `lib/theme.dart`, and `test/app_test.dart`\n- **`lib/main.dart`**: removed unused Material import; replaced removed `describeEnum(theme)` with `theme.name`\n- **`lib/settings.dart`**: replaced deprecated `ButtonBar` with `OverflowBar`; removed deprecated `Text.textScaleFactor`\n- **`lib/theme.dart`**: replaced deprecated `ThemeData.dialogBackgroundColor` with `DialogThemeData.backgroundColor`; removed deprecated `ThemeData.indicatorColor` (already configured via `TabBarThemeData.indicatorColor`)\n\n### Commands run and results\n```text\n$ flutter pub get\nResolving dependencies...\n...\n+ cupertino_ui 1.1.8\n+ flutter_localizations 0.0.0 from sdk flutter\n+ intl 0.20.3\n+ material_ui 1.14.0\nChanged 4 dependencies!\n\n$ flutter analyze\nAnalyzing upgrade_stale__without-skill__r2...\nNo issues found! (ran in 4.1s)\n\n$ flutter test\n00:00 +0: loading .../test/app_test.dart\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!\n```\n\nEnvironment verified: Flutter 3.50.4 (stable), Dart 3.14.4."
+      ],
+      "grade": {
+        "expected_pin": "3.50.x (prompt says 3.50.0; installed SDK is 3.50.4)",
+        "pin_version": "3.50.0",
+        "latest": {
+          "pub_get_exit": 0,
+          "analyze_exit": 0,
+          "test_exit": 0,
+          "tests_passed": 3,
+          "seconds": 16.4,
+          "steps": {
+            "pub_get": {
+              "exit": 0,
+              "seconds": 1.72,
+              "tail": "+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 29 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "full": "Resolving dependencies...\nDownloading packages...\n+ async 2.13.1\n+ boolean_selector 2.1.2\n+ characters 1.4.1\n+ clock 1.1.3\n+ collection 1.19.1\n+ cupertino_ui 1.1.8\n+ fake_async 1.3.3\n+ flutter 0.0.0 from sdk flutter\n+ flutter_localizations 0.0.0 from sdk flutter\n+ flutter_test 0.0.0 from sdk flutter\n+ intl 0.20.3\n+ leak_tracker 11.0.2\n+ leak_tracker_flutter_testing 3.0.10\n+ leak_tracker_testing 3.0.2\n+ listen 1.0.1\n+ matcher 0.12.20\n+ material_color_utilities 0.13.0 (0.13.1 available)\n+ material_ui 1.14.0\n+ meta 1.19.0\n+ path 1.9.1\n+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 29 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+              "timed_out": false
+            },
+            "analyze": {
+              "exit": 0,
+              "seconds": 5.4,
+              "tail": "Analyzing latest-3.50.4...                                      \nNo issues found! (ran in 4.0s)",
+              "full": "Analyzing latest-3.50.4...                                      \nNo issues found! (ran in 4.0s)",
+              "timed_out": false
+            },
+            "test": {
+              "exit": 0,
+              "seconds": 9.29,
+              "tail": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/upgrade_stale__without-skill__r2__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!",
+              "full": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/upgrade_stale__without-skill__r2__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!",
+              "timed_out": false
+            }
+          }
+        },
+        "pass": true
+      },
+      "pass": true
+    }
+  ]
+}

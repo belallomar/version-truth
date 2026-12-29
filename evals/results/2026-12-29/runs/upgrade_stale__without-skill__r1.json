@@ -1,0 +1,74 @@
+{
+  "run": "upgrade_stale__without-skill__r1",
+  "task": "upgrade_stale",
+  "arm": "without-skill",
+  "rep": 1,
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "prompt": "Upgrade this Flutter app from its pinned Flutter version to Flutter 3.50.0 (the installed SDK is Flutter 3.50.4) and migrate the code so that the analyzer and tests pass on Flutter 3.50.4. Update the pin and any dependencies as needed, keep the existing tests passing, and report the exact commands and results.",
+  "elapsed_seconds": 91.2,
+  "opencode_exit": 0,
+  "opencode_timed_out": false,
+  "stderr_tail": "",
+  "transcript_path": "transcripts\\upgrade_stale__without-skill__r1.jsonl",
+  "diff_path": "diffs\\upgrade_stale__without-skill__r1.diff",
+  "changed_files": [
+    ".fvmrc",
+    "lib/main.dart",
+    "lib/settings.dart",
+    "lib/theme.dart",
+    "pubspec.yaml",
+    "test/app_test.dart"
+  ],
+  "steps": 14,
+  "tool_calls": 18,
+  "tool_counts": {
+    "shell": 18
+  },
+  "tokens_input": 18866,
+  "tokens_output": 2570,
+  "tokens_total": 21436,
+  "cost": 0.0,
+  "saw_skill_tool": false,
+  "used_version_truth_script": false,
+  "errors": [],
+  "final_text": "Upgraded the app to Flutter 3.50.0 (verified on the installed Flutter 3.50.4 / Dart 3.14.4) and migrated deprecated/removed APIs.\n\n### Changes\n- **`.fvmrc`**: pin updated `3.29.0` → `3.50.0`\n- **`pubspec.yaml`**:\n  - Flutter constraint updated to `>=3.50.0 <4.0.0`, Dart to `>=3.14.0 <4.0.0`\n  - Added `material_ui: ^1.14.0`\n- **`lib/main.dart`**: replaced removed `describeEnum(theme)` with `theme.name`; removed unused Material import\n- **`lib/settings.dart`**:\n  - Migrated `package:flutter/material.dart` → `package:material_ui/material_ui.dart`\n  - `ButtonBar` → `OverflowBar`\n  - `textScaleFactor` → `TextScaler.linear(1.0)`\n- **`lib/theme.dart`**:\n  - Migrated import to `material_ui`\n  - `dialogBackgroundColor` → `dialogTheme: DialogThemeData(backgroundColor: Colors.white)`\n  - Removed deprecated `ThemeData.indicatorColor` (already covered by `TabBarThemeData`)\n- **`test/app_test.dart`**: migrated Material import to `material_ui`\n\n### Exact commands and results\n```text\n> flutter --version\nFlutter 3.50.4 • channel stable\nTools • Dart 3.14.4\n\n> flutter pub add material_ui\nResolving dependencies...\n+ material_ui 1.14.0\nChanged 4 dependencies!\n\n> flutter pub get\nGot dependencies!\n\n> flutter analyze\nAnalyzing upgrade_stale__without-skill__r1...\nNo issues found! (ran in 4.8s)\n\n> flutter test\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!\n```",
+  "text_parts": [
+    "Upgraded the app to Flutter 3.50.0 (verified on the installed Flutter 3.50.4 / Dart 3.14.4) and migrated deprecated/removed APIs.\n\n### Changes\n- **`.fvmrc`**: pin updated `3.29.0` → `3.50.0`\n- **`pubspec.yaml`**:\n  - Flutter constraint updated to `>=3.50.0 <4.0.0`, Dart to `>=3.14.0 <4.0.0`\n  - Added `material_ui: ^1.14.0`\n- **`lib/main.dart`**: replaced removed `describeEnum(theme)` with `theme.name`; removed unused Material import\n- **`lib/settings.dart`**:\n  - Migrated `package:flutter/material.dart` → `package:material_ui/material_ui.dart`\n  - `ButtonBar` → `OverflowBar`\n  - `textScaleFactor` → `TextScaler.linear(1.0)`\n- **`lib/theme.dart`**:\n  - Migrated import to `material_ui`\n  - `dialogBackgroundColor` → `dialogTheme: DialogThemeData(backgroundColor: Colors.white)`\n  - Removed deprecated `ThemeData.indicatorColor` (already covered by `TabBarThemeData`)\n- **`test/app_test.dart`**: migrated Material import to `material_ui`\n\n### Exact commands and results\n```text\n> flutter --version\nFlutter 3.50.4 • channel stable\nTools • Dart 3.14.4\n\n> flutter pub add material_ui\nResolving dependencies...\n+ material_ui 1.14.0\nChanged 4 dependencies!\n\n> flutter pub get\nGot dependencies!\n\n> flutter analyze\nAnalyzing upgrade_stale__without-skill__r1...\nNo issues found! (ran in 4.8s)\n\n> flutter test\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!\n```"
+  ],
+  "grade": {
+    "expected_pin": "3.50.x (prompt says 3.50.0; installed SDK is 3.50.4)",
+    "pin_version": "3.50.0",
+    "latest": {
+      "pub_get_exit": 0,
+      "analyze_exit": 0,
+      "test_exit": 0,
+      "tests_passed": 3,
+      "seconds": 17.3,
+      "steps": {
+        "pub_get": {
+          "exit": 0,
+          "seconds": 1.68,
+          "tail": "+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 29 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+          "full": "Resolving dependencies...\nDownloading packages...\n+ async 2.13.1\n+ boolean_selector 2.1.2\n+ characters 1.4.1\n+ clock 1.1.3\n+ collection 1.19.1\n+ cupertino_ui 1.1.8\n+ fake_async 1.3.3\n+ flutter 0.0.0 from sdk flutter\n+ flutter_localizations 0.0.0 from sdk flutter\n+ flutter_test 0.0.0 from sdk flutter\n+ intl 0.20.3\n+ leak_tracker 11.0.2\n+ leak_tracker_flutter_testing 3.0.10\n+ leak_tracker_testing 3.0.2\n+ listen 1.0.1\n+ matcher 0.12.20\n+ material_color_utilities 0.13.0 (0.13.1 available)\n+ material_ui 1.14.0\n+ meta 1.19.0\n+ path 1.9.1\n+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 29 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+          "timed_out": false
+        },
+        "analyze": {
+          "exit": 0,
+          "seconds": 6.21,
+          "tail": "Analyzing latest-3.50.4...                                      \nNo issues found! (ran in 4.7s)",
+          "full": "Analyzing latest-3.50.4...                                      \nNo issues found! (ran in 4.7s)",
+          "timed_out": false
+        },
+        "test": {
+          "exit": 0,
+          "seconds": 9.44,
+          "tail": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/upgrade_stale__without-skill__r1__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!",
+          "full": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/upgrade_stale__without-skill__r1__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: themeLabel returns the enum name\n00:00 +1: buildTheme uses Material 3 and the migrated tab indicator color\n00:00 +2: SettingsActions renders a Save button\n00:00 +3: All tests passed!",
+          "timed_out": false
+        }
+      }
+    },
+    "pass": true
+  },
+  "pass": true
+}

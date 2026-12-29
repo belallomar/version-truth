@@ -21,8 +21,10 @@ real analyzer and tests as part of the gate.
 
 Built with AI coding-agent help and verified against Flutter 3.50.4 on Windows.
 
-Status: v0.1.2, Flutter-first. The bundled index covers Flutter 3.50 docs
+Status: v0.1.3, Flutter-first. The bundled index covers Flutter 3.50 docs
 (25 releases, 182 guides, synced 2026-12-28) and the rule pack has 30 checks.
+The v0.1.3 release adds a reproducible with/without-skill agent evaluation
+(see [Agent evaluation](#agent-evaluation)).
 
 ## Install
 
@@ -337,6 +339,35 @@ and pull request: the Python unit suite on Ubuntu and Windows (Python 3.10 and
 3.14), and `tests/flutter_smoke.py` on Ubuntu with Flutter 3.50.4. The badge at
 the top links to the latest run.
 
+## Agent evaluation
+
+Does installing the skill change what an agent actually ships? We ran two
+tasks, twice per arm, with `opencode/deepseek-v4.1-flash-free` through
+`opencode run --auto`. The with-skill arm had v0.1.2 installed with
+`npx skills add`; the agent's `PATH` only exposed Flutter 3.50.4, and the
+pinned Flutter 3.16.0 SDK was used only by the grader.
+
+| Task | What the grader checks | Without skill | With skill |
+| --- | --- | --- | --- |
+| `radio_settings`: add radio options to an app pinned to Flutter 3.16.0 | pin still 3.16.0; `flutter pub get`, `analyze`, `test` exit 0 on Flutter 3.16.0 | 0/2 | 2/2 |
+| `upgrade_stale`: upgrade an app from Flutter 3.29.0 to 3.50.x | pin on 3.50.x; `flutter pub get`, `analyze`, `test` exit 0 on Flutter 3.50.4 | 2/2 | 2/2 |
+
+On `radio_settings`, the without-skill runs used `RadioGroup` (added in Flutter
+3.35), so their code did not compile on the pinned 3.16.0 SDK. Both final
+answers honestly warned about that, so the failure was a pin-violating
+deliverable, not a false success claim. The with-skill runs used the
+pin-compatible `RadioListTile` group API and passed two widget tests on a real
+3.16.0 SDK. On `upgrade_stale`, both arms migrated successfully; the skill runs
+also ran `verify --check "flutter analyze" --check "flutter test"` and reported
+PASSED.
+
+This is a small signal, not a benchmark: two repetitions per cell, one model,
+one Windows host, and synthetic fixtures. With-skill runs used more time and
+tokens (on `radio_settings`, mean 140s and 42k tokens versus 69s and 22k; on
+`upgrade_stale`, 111s and 45k versus 90s and 20k). Full prompts, method,
+per-run numbers, transcripts, diffs, and limits are in
+[`evals/README.md`](evals/README.md).
+
 ## Honest limits
 
 - **It is a regex checker, not a compiler.** It catches a curated list of API
@@ -358,7 +389,7 @@ the top links to the latest run.
   regex scan as a green build: pass the project's real `flutter analyze` and
   `flutter test` to `verify` so their exit codes are part of the gate.
 - **Flutter only, for now.** The data model (index + rules + pin detection) is
-  not Flutter-specific, but nothing else ships in v0.1.2.
+  not Flutter-specific, but nothing else ships in v0.1.3.
 
 ## Why version drift?
 
@@ -398,6 +429,11 @@ skills/version-truth/
 examples/
   stale_flutter_app/        pinned 3.29.0; deprecated/removed usage, runnable tests
   too_new_flutter_app/      pinned 3.16.0; newer-docs usage, runnable tests
+evals/
+  README.md                 evaluation method, prompts, results, limits
+  run_eval.py               stdlib runner: clean repo -> agent -> hidden-SDK grading
+  tasks/                    the two task fixtures used in the evaluation
+  results/                  transcripts, diffs, per-run JSON, summary.json
 tests/                      unittest suite, synthetic index fixture, Flutter smoke test
 ```
 

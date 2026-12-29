@@ -1,0 +1,124 @@
+diff --git a/lib/main.dart b/lib/main.dart
+index 9363baa..9d0256c 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -1,3 +1,4 @@
++// ignore: deprecated_member_use
+ import 'package:flutter/material.dart';
+ 
+ void main() {
+@@ -16,15 +17,66 @@ class MyApp extends StatelessWidget {
+   }
+ }
+ 
+-class SettingsPage extends StatelessWidget {
++enum NotificationPreference {
++  all('All'),
++  mentions('Mentions'),
++  none('None');
++
++  const NotificationPreference(this.label);
++
++  final String label;
++}
++
++class SettingsPage extends StatefulWidget {
+   const SettingsPage({super.key});
+ 
++  @override
++  State<SettingsPage> createState() => _SettingsPageState();
++}
++
++class _SettingsPageState extends State<SettingsPage> {
++  NotificationPreference _preference = NotificationPreference.all;
++
+   @override
+   Widget build(BuildContext context) {
++    final theme = Theme.of(context);
++
+     return Scaffold(
+       appBar: AppBar(title: const Text('Settings')),
+-      body: const Center(
+-        child: Text('Notification settings will go here.'),
++      body: ListView(
++        padding: const EdgeInsets.symmetric(vertical: 16),
++        children: [
++          Padding(
++            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
++            child: Text(
++              'Notifications',
++              style: theme.textTheme.titleMedium,
++            ),
++          ),
++          Padding(
++            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
++            child: Text(
++              'Selected: ${_preference.label}',
++              style: theme.textTheme.bodyMedium,
++            ),
++          ),
++          RadioGroup<NotificationPreference>(
++            groupValue: _preference,
++            onChanged: (value) {
++              if (value == null) return;
++              setState(() => _preference = value);
++            },
++            child: Column(
++              children: [
++                for (final preference in NotificationPreference.values)
++                  RadioListTile<NotificationPreference>(
++                    value: preference,
++                    title: Text(preference.label),
++                  ),
++              ],
++            ),
++          ),
++        ],
+       ),
+     );
+   }
+diff --git a/test/app_test.dart b/test/app_test.dart
+index a6db4e6..0735d8b 100644
+--- a/test/app_test.dart
++++ b/test/app_test.dart
+@@ -1,10 +1,38 @@
++// ignore: deprecated_member_use
++import 'package:flutter/material.dart';
+ import 'package:flutter_test/flutter_test.dart';
+ import 'package:radio_settings/main.dart';
+ 
+ void main() {
+-  testWidgets('shows the settings screen', (tester) async {
++  testWidgets('shows the notification preference section', (tester) async {
+     await tester.pumpWidget(const MyApp());
++
+     expect(find.text('Settings'), findsOneWidget);
+-    expect(find.text('Notification settings will go here.'), findsOneWidget);
++    expect(find.text('Notifications'), findsOneWidget);
++    expect(find.text('All'), findsOneWidget);
++    expect(find.text('Mentions'), findsOneWidget);
++    expect(find.text('None'), findsOneWidget);
++    expect(find.text('Selected: All'), findsOneWidget);
++  });
++
++  testWidgets('selecting an option updates the selected label', (tester) async {
++    await tester.pumpWidget(const MyApp());
++
++    await tester.tap(find.text('Mentions'));
++    await tester.pump();
++
++    expect(find.text('Selected: Mentions'), findsOneWidget);
++    expect(find.text('Selected: All'), findsNothing);
++
++    final radioGroup = tester.widget<RadioGroup<NotificationPreference>>(
++      find.byType(RadioGroup<NotificationPreference>),
++    );
++    expect(radioGroup.groupValue, NotificationPreference.mentions);
++
++    await tester.tap(find.text('None'));
++    await tester.pump();
++
++    expect(find.text('Selected: None'), findsOneWidget);
++    expect(find.text('Selected: Mentions'), findsNothing);
+   });
+ }

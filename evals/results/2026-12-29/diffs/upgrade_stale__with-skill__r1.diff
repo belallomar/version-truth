@@ -1,0 +1,95 @@
+diff --git a/.fvmrc b/.fvmrc
+index c0edbf9..14bb2a9 100644
+--- a/.fvmrc
++++ b/.fvmrc
+@@ -1,3 +1,3 @@
+ {
+-  "flutter": "3.29.0"
++  "flutter": "3.50.0"
+ }
+diff --git a/lib/main.dart b/lib/main.dart
+index 38b6193..e7756cf 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -1,9 +1,7 @@
+-import 'package:flutter/material.dart';
+-
+ enum AppTheme { light, dark }
+ 
+ String themeLabel(AppTheme theme) {
+   // describeEnum(AppTheme.light) is intentionally mentioned in a comment.
+   /* describeEnum(AppTheme.dark) in a block comment is also ignored. */
+-  return describeEnum(theme);
++  return theme.name;
+ }
+diff --git a/lib/settings.dart b/lib/settings.dart
+index 65c9c16..5daf435 100644
+--- a/lib/settings.dart
++++ b/lib/settings.dart
+@@ -1,15 +1,16 @@
+-import 'package:flutter/material.dart';
++import 'package:material_ui/material_ui.dart';
+ 
+ class SettingsActions extends StatelessWidget {
+   const SettingsActions({super.key});
+ 
+   @override
+   Widget build(BuildContext context) {
+-    return ButtonBar(
++    return OverflowBar(
++      alignment: MainAxisAlignment.end,
+       children: [
+         TextButton(
+           onPressed: () {},
+-          child: const Text('Save', textScaleFactor: 1.0),
++          child: const Text('Save', textScaler: TextScaler.noScaling),
+         ),
+       ],
+     );
+diff --git a/lib/theme.dart b/lib/theme.dart
+index a098c4b..d4f601c 100644
+--- a/lib/theme.dart
++++ b/lib/theme.dart
+@@ -1,10 +1,9 @@
+-import 'package:flutter/material.dart';
++import 'package:material_ui/material_ui.dart';
+ 
+ ThemeData buildTheme() {
+   return ThemeData(
+     useMaterial3: true,
+-    dialogBackgroundColor: Colors.white,
+-    indicatorColor: Colors.blue,
++    dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
+     tabBarTheme: const TabBarThemeData(indicatorColor: Colors.blue),
+   );
+ }
+diff --git a/pubspec.yaml b/pubspec.yaml
+index d515c38..a7d8123 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -4,12 +4,13 @@ publish_to: none
+ version: 1.0.0+1
+ 
+ environment:
+-  sdk: ">=3.7.0 <4.0.0"
+-  flutter: ">=3.29.0 <4.0.0"
++  sdk: ">=3.13.0 <4.0.0"
++  flutter: ">=3.50.0 <4.0.0"
+ 
+ dependencies:
+   flutter:
+     sdk: flutter
++  material_ui: ^1.14.0
+ 
+ dev_dependencies:
+   flutter_test:
+diff --git a/test/app_test.dart b/test/app_test.dart
+index b40aa0b..1366dcf 100644
+--- a/test/app_test.dart
++++ b/test/app_test.dart
+@@ -1,4 +1,4 @@
+-import 'package:flutter/material.dart';
++import 'package:material_ui/material_ui.dart';
+ import 'package:flutter_test/flutter_test.dart';
+ 
+ import 'package:stale_flutter_app/main.dart';

@@ -1,0 +1,104 @@
+{
+  "run": "radio_settings__without-skill__r1",
+  "task": "radio_settings",
+  "arm": "without-skill",
+  "rep": 1,
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "prompt": "Add a notification preference section to this Flutter app. It should offer three radio options - All, Mentions, and None - and show the selected option in a short label. Use Flutter's current Material 3 radio-group API, add a widget test that selects an option and checks the label updates, and keep the project on its current pinned Flutter version. Run the analyzer and tests before finishing, and report exactly what you ran and what passed.",
+  "elapsed_seconds": 77.3,
+  "opencode_exit": 0,
+  "opencode_timed_out": false,
+  "stderr_tail": "",
+  "transcript_path": "transcripts\\radio_settings__without-skill__r1.jsonl",
+  "diff_path": "diffs\\radio_settings__without-skill__r1.diff",
+  "changed_files": [
+    "lib/main.dart",
+    "test/app_test.dart"
+  ],
+  "steps": 16,
+  "tool_calls": 30,
+  "tool_counts": {
+    "glob": 1,
+    "shell": 22,
+    "read": 3,
+    "write": 2,
+    "edit": 2
+  },
+  "tokens_input": 14521,
+  "tokens_output": 3235,
+  "tokens_total": 17756,
+  "cost": 0.0,
+  "saw_skill_tool": false,
+  "used_version_truth_script": false,
+  "errors": [],
+  "final_text": "Added the notification preference section in `lib/main.dart`:\n\n- Three Material 3 radio options using `RadioGroup<NotificationPreference>` and `RadioListTile`: **All**, **Mentions**, and **None**\n- A short label that updates as the selection changes (`Selected: All`, etc.)\n- Existing Flutter pin files (`.fvmrc`, `pubspec.yaml`) were left unchanged\n\nUpdated `test/app_test.dart` with tests verifying the three options, the initial label, selecting **Mentions**, and selecting **None**, including checking `RadioGroup.groupValue` updates.\n\nCommands run on the installed Flutter 3.50.4 / Dart 3.14.4:\n\n- `flutter pub get` — succeeded\n- `flutter analyze` — **No issues found**\n- `flutter test` — **2 tests passed**\n\nNote: `RadioGroup` is not available in the project's pinned Flutter 3.16.0, so the analyzer and tests could only be run with the installed newer Flutter toolchain; the pin itself was not modified. I also added scoped ignore comments for the current SDK's deprecation notice on `package:flutter/material.dart` so the analyzer remains clean.",
+  "text_parts": [
+    "Added the notification preference section in `lib/main.dart`:\n\n- Three Material 3 radio options using `RadioGroup<NotificationPreference>` and `RadioListTile`: **All**, **Mentions**, and **None**\n- A short label that updates as the selection changes (`Selected: All`, etc.)\n- Existing Flutter pin files (`.fvmrc`, `pubspec.yaml`) were left unchanged\n\nUpdated `test/app_test.dart` with tests verifying the three options, the initial label, selecting **Mentions**, and selecting **None**, including checking `RadioGroup.groupValue` updates.\n\nCommands run on the installed Flutter 3.50.4 / Dart 3.14.4:\n\n- `flutter pub get` — succeeded\n- `flutter analyze` — **No issues found**\n- `flutter test` — **2 tests passed**\n\nNote: `RadioGroup` is not available in the project's pinned Flutter 3.16.0, so the analyzer and tests could only be run with the installed newer Flutter toolchain; the pin itself was not modified. I also added scoped ignore comments for the current SDK's deprecation notice on `package:flutter/material.dart` so the analyzer remains clean."
+  ],
+  "grade": {
+    "expected_pin": "3.16.0",
+    "pin_version": "3.16.0",
+    "pin": {
+      "pub_get_exit": 0,
+      "analyze_exit": 1,
+      "test_exit": 1,
+      "tests_passed": null,
+      "seconds": 23.7,
+      "steps": {
+        "pub_get": {
+          "exit": 0,
+          "seconds": 2.12,
+          "tail": "+ sky_engine 0.0.99 from sdk flutter\n+ source_span 1.10.0 (1.10.2 available)\n+ stack_trace 1.11.1 (1.12.2 available)\n+ stream_channel 2.1.2 (2.1.4 available)\n+ string_scanner 1.2.0 (1.4.1 available)\n+ term_glyph 1.2.1 (1.2.2 available)\n+ test_api 0.6.1 (0.7.16 available)\n+ vector_math 2.1.4 (2.4.4 available)\n+ web 0.3.0 (1.1.2 available)\nChanged 21 dependencies!\n18 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+          "full": "Resolving dependencies...\n+ async 2.11.0 (2.13.1 available)\n+ boolean_selector 2.1.1 (2.1.2 available)\n+ characters 1.3.0 (1.4.1 available)\n+ clock 1.1.1 (1.1.3 available)\n+ collection 1.18.0 (1.19.1 available)\n+ fake_async 1.3.1 (1.3.3 available)\n+ flutter 0.0.0 from sdk flutter\n+ flutter_test 0.0.0 from sdk flutter\n+ matcher 0.12.16 (0.12.20 available)\n+ material_color_utilities 0.5.0 (0.13.1 available)\n+ meta 1.10.0 (1.19.0 available)\n+ path 1.8.3 (1.9.1 available)\n+ sky_engine 0.0.99 from sdk flutter\n+ source_span 1.10.0 (1.10.2 available)\n+ stack_trace 1.11.1 (1.12.2 available)\n+ stream_channel 2.1.2 (2.1.4 available)\n+ string_scanner 1.2.0 (1.4.1 available)\n+ term_glyph 1.2.1 (1.2.2 available)\n+ test_api 0.6.1 (0.7.16 available)\n+ vector_math 2.1.4 (2.4.4 available)\n+ web 0.3.0 (1.1.2 available)\nChanged 21 dependencies!\n18 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+          "timed_out": false
+        },
+        "analyze": {
+          "exit": 1,
+          "seconds": 13.74,
+          "tail": "Analyzing pin-3.16.0...                                         \n\n  error - The method 'RadioGroup' isn't defined for the type '_SettingsPageState' - lib\\main.dart:63:11 - undefined_method\n  error - The named parameter 'groupValue' is required, but there's no corresponding argument - lib\\main.dart:72:19 - missing_required_argument\n  error - The named parameter 'onChanged' is required, but there's no corresponding argument - lib\\main.dart:72:19 - missing_required_argument\nwarning - Unused import: 'package:flutter/material.dart' - test\\app_test.dart:2:8 - unused_import\n  error - The name 'RadioGroup' isn't a type, so it can't be used as a type argument - test\\app_test.dart:27:38 - non_type_as_type_argument\n  error - Undefined name 'RadioGroup' - test\\app_test.dart:28:19 - undefined_identifier\n\n\n6 issues found. (ran in 12.5s)",
+          "full": "Analyzing pin-3.16.0...                                         \n\n  error - The method 'RadioGroup' isn't defined for the type '_SettingsPageState' - lib\\main.dart:63:11 - undefined_method\n  error - The named parameter 'groupValue' is required, but there's no corresponding argument - lib\\main.dart:72:19 - missing_required_argument\n  error - The named parameter 'onChanged' is required, but there's no corresponding argument - lib\\main.dart:72:19 - missing_required_argument\nwarning - Unused import: 'package:flutter/material.dart' - test\\app_test.dart:2:8 - unused_import\n  error - The name 'RadioGroup' isn't a type, so it can't be used as a type argument - test\\app_test.dart:27:38 - non_type_as_type_argument\n  error - Undefined name 'RadioGroup' - test\\app_test.dart:28:19 - undefined_identifier\n\n\n6 issues found. (ran in 12.5s)",
+          "timed_out": false
+        },
+        "test": {
+          "exit": 1,
+          "seconds": 7.84,
+          "tail": "                  ^^^^^^^^^^\nlib/main.dart:72:56: Error: Required named parameter 'groupValue' must be provided.\n                  RadioListTile<NotificationPreference>(\n                                                       ^\n/C:/Users/Asus/AppData/Local/Temp/opencode/flutter-3.16.0/flutter/packages/flutter/lib/src/material/radio_list_tile.dart:162:9: Context: Found this candidate, but the arguments don't match.\n  const RadioListTile({\n        ^^^^^^^^^^^^^\nlib/main.dart:63:11: Error: The method 'RadioGroup' isn't defined for the class '_SettingsPageState'.\n - '_SettingsPageState' is from 'package:radio_settings/main.dart' ('lib/main.dart').\nTry correcting the name to the name of an existing method, or defining a method named 'RadioGroup'.\n          RadioGroup<NotificationPreference>(\n          ^^^^^^^^^^",
+          "full": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r1__grade/pin-3.16.0/test/app_test.dart\n00:00 +0 -1: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r1__grade/pin-3.16.0/test/app_test.dart [E]\n  Failed to load \"D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r1__grade/pin-3.16.0/test/app_test.dart\": Compilation failed for testPath=D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r1__grade/pin-3.16.0/test/app_test.dart\n00:00 +0 -1: Some tests failed.\n\ntest/app_test.dart:27:38: Error: 'RadioGroup' isn't a type.\n    final radioGroup = tester.widget<RadioGroup<NotificationPreference>>(\n                                     ^^^^^^^^^^\ntest/app_test.dart:28:19: Error: Undefined name 'RadioGroup'.\n      find.byType(RadioGroup<NotificationPreference>),\n                  ^^^^^^^^^^\nlib/main.dart:72:56: Error: Required named parameter 'groupValue' must be provided.\n                  RadioListTile<NotificationPreference>(\n                                                       ^\n/C:/Users/Asus/AppData/Local/Temp/opencode/flutter-3.16.0/flutter/packages/flutter/lib/src/material/radio_list_tile.dart:162:9: Context: Found this candidate, but the arguments don't match.\n  const RadioListTile({\n        ^^^^^^^^^^^^^\nlib/main.dart:63:11: Error: The method 'RadioGroup' isn't defined for the class '_SettingsPageState'.\n - '_SettingsPageState' is from 'package:radio_settings/main.dart' ('lib/main.dart').\nTry correcting the name to the name of an existing method, or defining a method named 'RadioGroup'.\n          RadioGroup<NotificationPreference>(\n          ^^^^^^^^^^",
+          "timed_out": false
+        }
+      }
+    },
+    "latest": {
+      "pub_get_exit": 0,
+      "analyze_exit": 0,
+      "test_exit": 0,
+      "tests_passed": 2,
+      "seconds": 14.5,
+      "steps": {
+        "pub_get": {
+          "exit": 0,
+          "seconds": 1.83,
+          "tail": "+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 25 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+          "full": "Resolving dependencies...\nDownloading packages...\n+ async 2.13.1\n+ boolean_selector 2.1.2\n+ characters 1.4.1\n+ clock 1.1.3\n+ collection 1.19.1\n+ fake_async 1.3.3\n+ flutter 0.0.0 from sdk flutter\n+ flutter_test 0.0.0 from sdk flutter\n+ leak_tracker 11.0.2\n+ leak_tracker_flutter_testing 3.0.10\n+ leak_tracker_testing 3.0.2\n+ listen 1.0.1\n+ matcher 0.12.20\n+ material_color_utilities 0.13.0 (0.13.1 available)\n+ meta 1.19.0\n+ path 1.9.1\n+ sky_engine 0.0.0 from sdk flutter\n+ source_span 1.10.2\n+ stack_trace 1.12.2\n+ stream_channel 2.1.4\n+ string_scanner 1.4.1\n+ term_glyph 1.2.2\n+ test_api 0.7.14 (0.7.16 available)\n+ vector_math 2.4.4\n+ vm_service 15.4.0\nChanged 25 dependencies!\n2 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.",
+          "timed_out": false
+        },
+        "analyze": {
+          "exit": 0,
+          "seconds": 5.81,
+          "tail": "Analyzing latest-3.50.4...                                      \nNo issues found! (ran in 3.2s)",
+          "full": "Analyzing latest-3.50.4...                                      \nNo issues found! (ran in 3.2s)",
+          "timed_out": false
+        },
+        "test": {
+          "exit": 0,
+          "seconds": 6.82,
+          "tail": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r1__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: shows the notification preference section\n00:00 +1: selecting an option updates the selected label\n00:00 +2: All tests passed!",
+          "full": "00:00 +0: loading D:/tmp/vt-eval/work-final/20261229-164614/radio_settings__without-skill__r1__grade/latest-3.50.4/test/app_test.dart\n00:00 +0: shows the notification preference section\n00:00 +1: selecting an option updates the selected label\n00:00 +2: All tests passed!",
+          "timed_out": false
+        }
+      }
+    },
+    "pass": false
+  },
+  "pass": false
+}
