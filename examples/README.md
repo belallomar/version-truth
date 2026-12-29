@@ -72,11 +72,12 @@ then applies the migration from the official guides:
 After `flutter pub get`, `flutter analyze` reports no issues, all 3 widget tests
 pass, and the same `verify` command exits `0` with both checks passing.
 
-The material import move is worth calling out: Flutter 3.50 formally deprecates
-the in-framework design libraries, so the analyzer in 3.50.4 flags
-`package:flutter/material.dart` even though `version-truth` has no regex rule
-for imports. The guide appears in the upgrade delta and `--check` enforces the
-real result.
+Flutter 3.50 formally deprecates the in-framework design libraries.
+`version-truth` has rules for the `material.dart` and `cupertino.dart` imports,
+reported as upgrade-impact warnings in the 3.29.0 -> 3.50.0 plan, and the
+migration guide also appears in the delta. The smoke test moves the import and
+dependency so the real analyzer can confirm the rest of the package still
+builds.
 
 Fixing only `describeEnum` is not enough for `--check "flutter analyze"` to go
 green on 3.50.4; the remaining deprecations still fail the analyzer. `verify`

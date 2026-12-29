@@ -3,6 +3,7 @@
 **Catch AI code that is too old, or too new, for the Flutter version your app is pinned to.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![tests](https://github.com/belallomar/version-truth/actions/workflows/tests.yml/badge.svg)](https://github.com/belallomar/version-truth/actions/workflows/tests.yml)
 
 Coding agents write Flutter code from two bad sources: training data from older
 releases, and docs for the newest release. Your app is pinned somewhere in
@@ -18,78 +19,10 @@ version gap, and flags both kinds of drift:
 It plans before edits, then verifies after edits and can run the project's
 real analyzer and tests as part of the gate.
 
-Status: v0.1.1, Flutter-first. The bundled index covers Flutter 3.50 docs
+Built with AI coding-agent help and verified against Flutter 3.50.4 on Windows.
+
+Status: v0.1.2, Flutter-first. The bundled index covers Flutter 3.50 docs
 (25 releases, 182 guides, synced 2026-12-28) and the rule pack has 30 checks.
-Both examples are checked with the real Flutter 3.50.4 toolchain; see
-[Real Flutter checks](#real-flutter-checks).
-
-## See it work
-
-The second fixture is pinned to Flutter 3.16.0 but uses `WidgetStateProperty`
-and `RadioGroup` from newer docs:
-
-```console
-$ python skills/version-truth/scripts/version_truth.py plan --root examples/too_new_flutter_app
-
-## Blockers (4)
-- [unavailable] `lib/controls.dart:4` - RadioGroup does not exist before Flutter 3.35
-  ...
-```
-
-The first fixture is pinned to 3.29.0. Planning an upgrade with
-`--target latest` lists 9 deprecation warnings, including the Material import
-change in 3.50, plus the migration guides in the version gap.
-
-On a real app, add `--check "flutter analyze" --check "flutter test"` to
-`verify` so it fails when the real toolchain fails.
-
-## Real Flutter checks
-
-The transcript below was recorded with v0.1.1. Its blocker counts predate the
-correction that `describeEnum` is deprecated, not removed.
-
-`tests/flutter_smoke.py` copies both examples to a temporary directory and runs
-real Flutter 3.50.4 (Dart 3.14.4) on them. It skips with exit `0` when Flutter
-is not on `PATH`. A cold pub cache takes a couple of minutes; the output below
-is from Windows:
-
-```console
-$ python tests/flutter_smoke.py
-Flutter: Flutter 3.50.4 • channel stable • https://github.com/flutter/flutter.git
-too_new_flutter_app: flutter analyze -> exit 0; No issues found! (ran in 6.4s)
-too_new_flutter_app: flutter test -> exit 0; 00:00 +2: All tests passed!
-stale_flutter_app: baseline 3.29.0 -> 3.50.0: 1 blocker(s), 4 warning(s)
-stale_flutter_app: before migration, verify -> exit 1; unresolved blockers=1; checks failed=2
-stale_flutter_app: after migration, verify -> exit 0; changed files=4; checks passed=2
-Flutter smoke checks passed.
-```
-
-What that run shows:
-
-- `too_new_flutter_app` is valid for 3.50.4 and fails on its 3.16.0 pin. It
-  analyzes with no issues and both widget tests pass on 3.50.4.
-- `stale_flutter_app` starts with the 3.29.0 pin. On 3.50.4, both
-  `flutter analyze` and `flutter test` exit `1`, so `verify` fails with one
-  unresolved blocker and two failed checks even though only one regex finding
-  is a blocker.
-- The script then applies the migration from the official guides:
-  `describeEnum` to `.name`, `ButtonBar` to `OverflowBar`,
-  `dialogBackgroundColor` to `DialogThemeData`,
-  `indicatorColor` into the existing `TabBarThemeData`,
-  `textScaleFactor` removed, and `package:flutter/material.dart` replaced with
-  `package:material_ui/material_ui.dart`. It also adds the `material_ui`
-  dependency and moves `.fvmrc` to 3.50.0.
-- After that, `flutter analyze` reports `No issues found!`, all 3 widget tests
-  pass, and the same `verify` command exits `0` with both checks passing.
-
-Two details worth knowing:
-
-- Flutter 3.50 deprecates the `material.dart` and `cupertino.dart` libraries
-  in favor of `material_ui` and `cupertino_ui`; both now have rules.
-- Fixing only `describeEnum` is not enough for a real 3.50.4 build: the
-  analyzer still reports the four deprecated APIs until those are migrated too.
-  The baseline warnings stay warnings in `version-truth` unless `--strict` is
-  used, but `flutter analyze` exits non-zero on them.
 
 ## Install
 
@@ -132,6 +65,61 @@ python ../version-truth/skills/version-truth/scripts/version_truth.py plan --roo
 
 On Windows, use backslashes or forward slashes in the script path; both work.
 If `python` is missing, try `py -3`.
+
+## See it work
+
+A project pinned to Flutter 3.16.0 gets this code from the current Radio docs:
+
+```dart
+// lib/controls.dart, pinned to Flutter 3.16.0 via .fvmrc
+Widget groupedRadios() {
+  return RadioGroup<int>(
+    groupValue: 1,
+    onChanged: (_) {},
+    child: const Radio<int>(value: 1),
+  );
+}
+```
+
+`RadioGroup` was added in Flutter 3.35, so it does not compile on the 3.16
+pin. The checker reads the pin and stops the paste. First finding:
+
+```console
+$ python skills/version-truth/scripts/version_truth.py plan --root examples/too_new_flutter_app
+
+Pinned: Flutter 3.16.0 (exact, .fvmrc: flutter: "3.16.0")
+Target: Flutter 3.16.0 (default (same as pin)) | latest indexed: 3.50.0
+...
+- [unavailable] `lib/controls.dart:4` - RadioGroup does not exist before Flutter 3.35
+  RadioGroup needs Flutter 3.35.0 or newer, but the project is pinned to 3.16.0. Code copied from newer docs or examples will not compile.
+  Fix: On a pin older than 3.35, use Radio.groupValue/onChanged or upgrade Flutter first.
+  Docs: https://docs.flutter.dev/release/breaking-changes/radio-api-redesign
+  Code: return RadioGroup<int>(
+```
+
+On the 3.16 pin, the fix is to use the older API instead:
+
+```dart
+Radio<int>(
+  value: 1,
+  groupValue: selected,
+  onChanged: (value) => setState(() => selected = value),
+)
+```
+
+Or upgrade Flutter first. The same report lists the 80 guides in the
+3.16.0 -> 3.50.0 gap if you take that route.
+
+The checker works in the other direction too. `examples/stale_flutter_app` is
+pinned to Flutter 3.29.0 and contains deprecated APIs, including `describeEnum()`,
+old `ThemeData` fields, `ButtonBar`, `textScaleFactor`, and the `material.dart`
+import that Flutter 3.50 deprecates. Planning an upgrade with `--target latest`
+lists 9 deprecation warnings, and
+`verify --check "flutter analyze" --check "flutter test"` fails until the code
+is migrated to the current toolchain.
+
+On a real app, add `--check "flutter analyze" --check "flutter test"` to
+`verify` so it fails when the real toolchain fails.
 
 ## Commands
 
@@ -198,9 +186,8 @@ that.
 The scanner blanks Dart comments and strings before matching, so commented-out
 calls and text in string literals do not count. It handles nested block
 comments, triple-quoted strings, and raw strings. Code inside `${...}`
-interpolation is not scanned. It skips
-generated files (`*.g.dart`, `*.freezed.dart`, `*.mocks.dart`) and common build
-folders.
+interpolation is not scanned. It skips generated files (`*.g.dart`,
+`*.freezed.dart`, `*.mocks.dart`) and common build folders.
 
 ## How the pin is found
 
@@ -270,6 +257,50 @@ releases. It keeps the source URL, fetch timestamp, and attribution in the JSON.
 `skills/version-truth/rules/flutter.json`; adding one means adding its official
 guide slug, lifecycle versions, patterns, fix hint, and a test.
 
+## Real Flutter checks
+
+`tests/flutter_smoke.py` copies both examples to a temporary directory and runs
+real Flutter 3.50.4 (Dart 3.14.4) on them. It skips with exit `0` when Flutter
+is not on `PATH`. A cold pub cache takes a couple of minutes; the output below
+is from Windows:
+
+```console
+$ python tests/flutter_smoke.py
+Flutter: Flutter 3.50.4 • channel stable • https://github.com/flutter/flutter.git
+too_new_flutter_app: flutter analyze -> exit 0; No issues found! (ran in 5.8s)
+too_new_flutter_app: flutter test -> exit 0; 00:00 +2: All tests passed!
+stale_flutter_app: baseline 3.29.0 -> 3.50.0: 0 blocker(s), 9 warning(s)
+stale_flutter_app: before migration, verify -> exit 1; unresolved blockers=0; checks failed=2
+stale_flutter_app: after migration, verify -> exit 0; changed files=4; checks passed=2
+Flutter smoke checks passed.
+```
+
+What that run shows:
+
+- `too_new_flutter_app` is valid for 3.50.4 and fails on its 3.16.0 pin. It
+  analyzes with no issues and both widget tests pass on 3.50.4.
+- `stale_flutter_app` starts with the 3.29.0 pin. On 3.50.4, both
+  `flutter analyze` and `flutter test` exit `1`, so `verify` fails on the two
+  failed checks, even though the regex rules report no blockers.
+- The script then applies the migration from the official guides:
+  `describeEnum` to `.name`, `ButtonBar` to `OverflowBar`,
+  `dialogBackgroundColor` to `DialogThemeData`,
+  `indicatorColor` into the existing `TabBarThemeData`,
+  `textScaleFactor` removed, and `package:flutter/material.dart` replaced with
+  `package:material_ui/material_ui.dart`. It also adds the `material_ui`
+  dependency and moves `.fvmrc` to 3.50.0.
+- After that, `flutter analyze` reports `No issues found!`, all 3 widget tests
+  pass, and the same `verify` command exits `0` with both checks passing.
+
+Two details worth knowing:
+
+- Flutter 3.50 deprecates the `material.dart` and `cupertino.dart` libraries
+  in favor of `material_ui` and `cupertino_ui`; both now have rules.
+- Fixing only `describeEnum` is not enough for a real 3.50.4 build: the
+  analyzer still reports other deprecated APIs and imports until those are migrated too.
+  The baseline warnings stay warnings in `version-truth` unless `--strict` is
+  used, but `flutter analyze` exits non-zero on them.
+
 ## Tests
 
 ```console
@@ -301,11 +332,10 @@ It needs Flutter on `PATH` and takes a few minutes on a cold pub cache; without
 Flutter it prints `SKIP` and exits `0`. The examples also have their own widget
 tests under `test/app_test.dart`.
 
-[`ci/tests.yml`](ci/tests.yml) has two ready GitHub Actions jobs: the Python
-unit suite on Ubuntu and Windows (Python 3.10 and 3.14), and the Flutter smoke
-test on Ubuntu with Flutter 3.50.4. It lives in `ci/` rather than
-`.github/workflows/` because the token used to publish this repo did not have
-`workflow` scope. Move it to `.github/workflows/tests.yml` to turn it on.
+[`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs on every push
+and pull request: the Python unit suite on Ubuntu and Windows (Python 3.10 and
+3.14), and `tests/flutter_smoke.py` on Ubuntu with Flutter 3.50.4. The badge at
+the top links to the latest run.
 
 ## Honest limits
 
@@ -328,7 +358,7 @@ test on Ubuntu with Flutter 3.50.4. It lives in `ci/` rather than
   regex scan as a green build: pass the project's real `flutter analyze` and
   `flutter test` to `verify` so their exit codes are part of the gate.
 - **Flutter only, for now.** The data model (index + rules + pin detection) is
-  not Flutter-specific, but nothing else ships in v0.1.1.
+  not Flutter-specific, but nothing else ships in v0.1.2.
 
 ## Why version drift?
 
@@ -358,6 +388,7 @@ the data is authoritative:
 ## Repository layout
 
 ```text
+.github/workflows/tests.yml  CI: Python unit tests + real Flutter smoke job
 skills/version-truth/
   SKILL.md                  agent instructions and guardrails
   scripts/version_truth.py  CLI entry point (Python 3 standard library)
@@ -368,7 +399,6 @@ examples/
   stale_flutter_app/        pinned 3.29.0; deprecated/removed usage, runnable tests
   too_new_flutter_app/      pinned 3.16.0; newer-docs usage, runnable tests
 tests/                      unittest suite, synthetic index fixture, Flutter smoke test
-ci/tests.yml                GitHub Actions workflows to copy into .github/workflows/
 ```
 
 ## Contributing
