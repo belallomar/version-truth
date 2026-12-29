@@ -18,14 +18,16 @@ version gap, and flags both kinds of drift:
 It plans before edits, then verifies after edits and can run the project's
 real analyzer and tests as part of the gate.
 
-Status: v0.1.0, Flutter-first. The bundled index covers Flutter 3.50 docs
+Status: v0.1.1, Flutter-first. The bundled index covers Flutter 3.50 docs
 (25 releases, 182 guides, synced 2026-12-28) and the rule pack has 28 checks.
+Both examples are checked with the real Flutter 3.50.4 toolchain; see
+[Real Flutter checks](#real-flutter-checks).
 
 ## See it work
 
-The repo has two small broken fixtures. This one is pinned to Flutter 3.29.0
-and contains `describeEnum(theme)`, which still runs on 3.29 but was removed
-in 3.47.
+The repo has two small broken Flutter packages. This one is pinned to Flutter
+3.29.0 and contains `describeEnum(theme)`, which still runs on 3.29 but was
+removed in 3.47.
 
 ```console
 $ python skills/version-truth/scripts/version_truth.py plan --root examples/stale_flutter_app --target latest
@@ -103,8 +105,56 @@ Target: Flutter 3.16.0 (default (same as pin)) | latest indexed: 3.50.0
 
 The demo output omits `--check`. On a real app, add
 `--check "flutter analyze" --check "flutter test"` so verification fails when
-the real toolchain fails. See [examples/README.md](examples/README.md) to run
-the before/after flow yourself.
+the real toolchain fails. The next section shows that on the real SDK. See
+[examples/README.md](examples/README.md) to run the before/after flow yourself.
+
+## Real Flutter checks
+
+`tests/flutter_smoke.py` copies both examples to a temporary directory and runs
+real Flutter 3.50.4 (Dart 3.14.4) on them. It skips with exit `0` when Flutter
+is not on `PATH`. A cold pub cache takes a couple of minutes; the output below
+is from Windows:
+
+```console
+$ python tests/flutter_smoke.py
+Flutter: Flutter 3.50.4 • channel stable • https://github.com/flutter/flutter.git
+too_new_flutter_app: flutter analyze -> exit 0; No issues found! (ran in 6.4s)
+too_new_flutter_app: flutter test -> exit 0; 00:00 +2: All tests passed!
+stale_flutter_app: baseline 3.29.0 -> 3.50.0: 1 blocker(s), 4 warning(s)
+stale_flutter_app: before migration, verify -> exit 1; unresolved blockers=1; checks failed=2
+stale_flutter_app: after migration, verify -> exit 0; changed files=4; checks passed=2
+Flutter smoke checks passed.
+```
+
+What that run shows:
+
+- `too_new_flutter_app` is valid for 3.50.4 and fails on its 3.16.0 pin. It
+  analyzes with no issues and both widget tests pass on 3.50.4.
+- `stale_flutter_app` starts with the 3.29.0 pin. On 3.50.4, both
+  `flutter analyze` and `flutter test` exit `1`, so `verify` fails with one
+  unresolved blocker and two failed checks even though only one regex finding
+  is a blocker.
+- The script then applies the migration from the official guides:
+  `describeEnum` to `.name`, `ButtonBar` to `OverflowBar`,
+  `dialogBackgroundColor` to `DialogThemeData`,
+  `indicatorColor` into the existing `TabBarThemeData`,
+  `textScaleFactor` removed, and `package:flutter/material.dart` replaced with
+  `package:material_ui/material_ui.dart`. It also adds the `material_ui`
+  dependency and moves `.fvmrc` to 3.50.0.
+- After that, `flutter analyze` reports `No issues found!`, all 3 widget tests
+  pass, and the same `verify` command exits `0` with both checks passing.
+
+Two details worth knowing:
+
+- Flutter 3.50 formally deprecates the in-framework `material.dart` and
+  `cupertino.dart` libraries in favor of the standalone `material_ui` and
+  `cupertino_ui` packages. That guide is in the 3.50 delta and the real
+  analyzer flags the imports, but it is not one of the 28 regex rules. The
+  `--check` commands caught it. This is exactly why the tool runs them.
+- Fixing only `describeEnum` is not enough for a real 3.50.4 build: the
+  analyzer still reports the four deprecated APIs until those are migrated too.
+  The baseline warnings stay warnings in `version-truth` unless `--strict` is
+  used, but `flutter analyze` exits non-zero on them.
 
 ## Install
 
@@ -290,7 +340,7 @@ guide slug, lifecycle versions, patterns, fix hint, and a test.
 ```console
 $ python -m unittest discover -s tests -v
 ...
-Ran 28 tests in 3.9s
+Ran 28 tests in 4.2s
 
 OK
 ```
@@ -302,9 +352,25 @@ comment/string scrubbing, ignore marker rules, scoped rules, lifecycle
 boundaries, too-new checks, generated-file skipping, and end-to-end `plan` and
 `verify` runs on the two examples (including failing checks, new blockers,
 fixed blockers, strict mode, and pin changes). Tested locally on Python 3.12
-and 3.14. A ready GitHub Actions workflow (Ubuntu and Windows, Python 3.10 and
-3.14) is in [`ci/tests.yml`](ci/tests.yml); move it to
-`.github/workflows/tests.yml` to turn it on.
+and 3.14.
+
+The real Flutter check is a separate script because it needs the SDK:
+
+```console
+$ python tests/flutter_smoke.py
+...
+Flutter smoke checks passed.
+```
+
+It needs Flutter on `PATH` and takes a few minutes on a cold pub cache; without
+Flutter it prints `SKIP` and exits `0`. The examples also have their own widget
+tests under `test/app_test.dart`.
+
+[`ci/tests.yml`](ci/tests.yml) has two ready GitHub Actions jobs: the Python
+unit suite on Ubuntu and Windows (Python 3.10 and 3.14), and the Flutter smoke
+test on Ubuntu with Flutter 3.50.4. It lives in `ci/` rather than
+`.github/workflows/` because the token used to publish this repo did not have
+`workflow` scope. Move it to `.github/workflows/tests.yml` to turn it on.
 
 ## Honest limits
 
@@ -320,13 +386,14 @@ and 3.14. A ready GitHub Actions workflow (Ubuntu and Windows, Python 3.10 and
 - **The bundled data is a snapshot.** Flutter 3.50 was the latest indexed
   release when it was synced on 2026-12-28. Run `sync` before an upgrade if
   newer Flutter releases exist.
-- **No Flutter SDK was installed on the machine used to build v0.1.0.** The
-  example snippets are checker fixtures and were not compiled with
-  `flutter analyze` or `flutter test`; CI runs the Python test suite only. In a
-  real repo, pass those commands to `verify` so their real exit codes are part
-  of the gate. Do not treat a green regex scan as a green build.
+- **Validated on one real Flutter SDK, not every pinned version.** The examples
+  were run with Flutter 3.50.4 (Dart 3.14.4). The "too new" and "upgrade
+  blocker" claims for older pins (3.16, 3.29) come from Flutter's official
+  breaking-change docs, not from running those older SDKs. Do not treat a green
+  regex scan as a green build: pass the project's real `flutter analyze` and
+  `flutter test` to `verify` so their exit codes are part of the gate.
 - **Flutter only, for now.** The data model (index + rules + pin detection) is
-  not Flutter-specific, but nothing else ships in v0.1.0.
+  not Flutter-specific, but nothing else ships in v0.1.1.
 
 ## Why version drift?
 
@@ -363,10 +430,10 @@ skills/version-truth/
   data/flutter_breaking_changes.json  synced snapshot of the official index
   rules/flutter.json        28 curated rules linked to official guides
 examples/
-  stale_flutter_app/        pinned 3.29.0; deprecated/removed usage
-  too_new_flutter_app/      pinned 3.16.0; newer-docs usage
-tests/                      unittest suite and a synthetic index fixture
-ci/tests.yml                GitHub Actions workflow to copy into .github/workflows/
+  stale_flutter_app/        pinned 3.29.0; deprecated/removed usage, runnable tests
+  too_new_flutter_app/      pinned 3.16.0; newer-docs usage, runnable tests
+tests/                      unittest suite, synthetic index fixture, Flutter smoke test
+ci/tests.yml                GitHub Actions workflows to copy into .github/workflows/
 ```
 
 ## Contributing
@@ -376,10 +443,12 @@ Issues and PRs are welcome, especially:
 - false positives with a small Dart snippet,
 - missing Flutter 3.29-3.50 deprecations/removals with the official guide link,
 - pin sources from other Flutter version managers,
-- tests on real Flutter projects once Flutter is available.
+- reports from real Flutter projects, especially where the checker misses a
+  migration or flags valid code.
 
 Keep new rules tied to an official migration guide and add a test alongside
-them. Run `python -m unittest discover -s tests -v` before opening a PR.
+them. Run `python -m unittest discover -s tests -v` before opening a PR, and
+`python tests/flutter_smoke.py` if Flutter is installed.
 
 ## License and attribution
 

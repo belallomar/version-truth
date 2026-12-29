@@ -1,7 +1,7 @@
 """version-truth internals. Standard library only."""
 
 TOOL_NAME = "version-truth"
-TOOL_VERSION = "0.1.0"
+TOOL_VERSION = "0.1.1"
 SCHEMA_VERSION = 1
 FRAMEWORK = "flutter"
 INDEX_URL = "https://docs.flutter.dev/release/breaking-changes.md"

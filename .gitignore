@@ -7,6 +7,13 @@ __pycache__/
 # version-truth baselines and reports
 .version-truth/
 
+# Flutter/Dart build output (the examples are fixtures, not published packages)
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+examples/*/pubspec.lock
+
 # OS/editor noise
 .DS_Store
 Thumbs.db

@@ -681,7 +681,10 @@ class EndToEndTests(unittest.TestCase):
             report = build_verify(root, target_arg="3.50.0")
             self.assertFalse(report["passed"])
             self.assertEqual(report["summary"]["unresolved_blockers"], 1)
-            self.assertEqual(report["changed_files"], ["lib/main.dart", "lib/settings.dart", "lib/theme.dart"])
+            self.assertEqual(
+                report["changed_files"],
+                ["lib/main.dart", "lib/settings.dart", "lib/theme.dart", "test/app_test.dart"],
+            )
 
             current = build_verify(root)  # target = pinned, no blockers
             self.assertTrue(current["passed"])
