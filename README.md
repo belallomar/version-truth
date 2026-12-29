@@ -19,96 +19,34 @@ It plans before edits, then verifies after edits and can run the project's
 real analyzer and tests as part of the gate.
 
 Status: v0.1.1, Flutter-first. The bundled index covers Flutter 3.50 docs
-(25 releases, 182 guides, synced 2026-12-28) and the rule pack has 28 checks.
+(25 releases, 182 guides, synced 2026-12-28) and the rule pack has 30 checks.
 Both examples are checked with the real Flutter 3.50.4 toolchain; see
 [Real Flutter checks](#real-flutter-checks).
 
 ## See it work
 
-The repo has two small broken Flutter packages. This one is pinned to Flutter
-3.29.0 and contains `describeEnum(theme)`, which still runs on 3.29 but was
-removed in 3.47.
-
-```console
-$ python skills/version-truth/scripts/version_truth.py plan --root examples/stale_flutter_app --target latest
-
-Pinned: Flutter 3.29.0 (exact, .fvmrc: flutter: "3.29.0")
-Target: Flutter 3.50.0 (latest indexed) | latest indexed: 3.50.0
-...
-## Blockers (1)
-- [upgrade-blocker] `lib/main.dart:8` - describeEnum() removed; use Enum.name
-  describeEnum() is deprecated since 3.16.0 and removed in 3.47.0. It still runs on the pinned 3.29.0, but the upgrade to 3.50.0 will break this code.
-  Fix: Replace `describeEnum(value)` with `value.name`.
-  Docs: https://docs.flutter.dev/release/breaking-changes/remove-describeEnum
-  Code: return describeEnum(theme);
-```
-
-It also lists the 7 releases and 52 migration guides between 3.29 and 3.50, so
-an agent has a short reading list instead of the whole internet.
-
-Now watch the verify gate. Save a baseline first:
-
-```bash
-python skills/version-truth/scripts/version_truth.py plan --root . --target latest --json --out .version-truth/plan.json
-```
-
-```console
-$ python skills/version-truth/scripts/version_truth.py verify --root . --before .version-truth/plan.json
-Result: FAILED
-Changed files (0): none
-
-## Why
-- 1 baseline blocker(s) remain unresolved.
-...
-```
-
-That run exits `1`. The whole fix is one line:
-
-```diff
--  return describeEnum(theme);
-+  return theme.name;
-```
-
-Run `verify` again:
-
-```console
-$ python skills/version-truth/scripts/version_truth.py verify --root . --before .version-truth/plan.json
-Result: PASSED
-Changed files (1): `lib/main.dart`
-
-## Unresolved baseline blockers (0)
-None.
-
-## New blockers (0)
-None.
-...
-```
-
-This time it exits `0`. Skipping a file does not count as fixing it. A baseline
-blocker still fails `verify` until the code changes or a valid ignore marker
-explains why it stays.
-
-The second fixture shows the other direction. It is pinned to Flutter 3.16.0
-and uses `WidgetStateProperty` and `RadioGroup` from newer docs:
+The second fixture is pinned to Flutter 3.16.0 but uses `WidgetStateProperty`
+and `RadioGroup` from newer docs:
 
 ```console
 $ python skills/version-truth/scripts/version_truth.py plan --root examples/too_new_flutter_app
 
-Pinned: Flutter 3.16.0 (exact, .fvmrc: flutter: "3.16.0")
-Target: Flutter 3.16.0 (default (same as pin)) | latest indexed: 3.50.0
-...
 ## Blockers (4)
 - [unavailable] `lib/controls.dart:4` - RadioGroup does not exist before Flutter 3.35
-  RadioGroup needs Flutter 3.35.0 or newer, but the project is pinned to 3.16.0. Code copied from newer docs or examples will not compile.
-  Fix: On a pin older than 3.35, use Radio.groupValue/onChanged or upgrade Flutter first.
+  ...
 ```
 
-The demo output omits `--check`. On a real app, add
-`--check "flutter analyze" --check "flutter test"` so verification fails when
-the real toolchain fails. The next section shows that on the real SDK. See
-[examples/README.md](examples/README.md) to run the before/after flow yourself.
+The first fixture is pinned to 3.29.0. Planning an upgrade with
+`--target latest` lists 9 deprecation warnings, including the Material import
+change in 3.50, plus the migration guides in the version gap.
+
+On a real app, add `--check "flutter analyze" --check "flutter test"` to
+`verify` so it fails when the real toolchain fails.
 
 ## Real Flutter checks
+
+The transcript below was recorded with v0.1.1. Its blocker counts predate the
+correction that `describeEnum` is deprecated, not removed.
 
 `tests/flutter_smoke.py` copies both examples to a temporary directory and runs
 real Flutter 3.50.4 (Dart 3.14.4) on them. It skips with exit `0` when Flutter
@@ -146,11 +84,8 @@ What that run shows:
 
 Two details worth knowing:
 
-- Flutter 3.50 formally deprecates the in-framework `material.dart` and
-  `cupertino.dart` libraries in favor of the standalone `material_ui` and
-  `cupertino_ui` packages. That guide is in the 3.50 delta and the real
-  analyzer flags the imports, but it is not one of the 28 regex rules. The
-  `--check` commands caught it. This is exactly why the tool runs them.
+- Flutter 3.50 deprecates the `material.dart` and `cupertino.dart` libraries
+  in favor of `material_ui` and `cupertino_ui`; both now have rules.
 - Fixing only `describeEnum` is not enough for a real 3.50.4 build: the
   analyzer still reports the four deprecated APIs until those are migrated too.
   The baseline warnings stay warnings in `version-truth` unless `--strict` is
@@ -243,10 +178,9 @@ Useful extras:
 | `deprecated` | API is deprecated on the pin but not removed by the target. | Warning |
 | `upgrade-impact` | API is valid on the pin but deprecated by the target. | Warning |
 
-The 28 rules (20 lifecycle checks and 8 "too new" checks) cover:
+The 30 rules (22 lifecycle checks and 8 "too new" checks) cover:
 
-- Removed: `describeEnum`.
-- Deprecated: `textScaleFactor` APIs, `MaterialState*`, `ButtonBar`, `ThemeData.dialogBackgroundColor`,
+- Deprecated: `describeEnum`, the `material.dart` and `cupertino.dart` imports, `textScaleFactor` APIs, `MaterialState*`, `ButtonBar`, `ThemeData.dialogBackgroundColor`,
   `ThemeData.indicatorColor`, `InputDecoration.maintainHintHeight`, `ExpansionTileController`,
   `SystemContextMenuController.show`, `markForRemove`, `DropdownButtonFormField(value:)`,
   `AppBarTheme(color:)`, `Radio`/`RadioListTile`/`CupertinoRadio` `groupValue`/`onChanged`,
@@ -263,7 +197,8 @@ that.
 
 The scanner blanks Dart comments and strings before matching, so commented-out
 calls and text in string literals do not count. It handles nested block
-comments, triple-quoted strings, raw strings, and interpolation. It skips
+comments, triple-quoted strings, and raw strings. Code inside `${...}`
+interpolation is not scanned. It skips
 generated files (`*.g.dart`, `*.freezed.dart`, `*.mocks.dart`) and common build
 folders.
 
@@ -428,7 +363,7 @@ skills/version-truth/
   scripts/version_truth.py  CLI entry point (Python 3 standard library)
   scripts/vt/               version, pin, index, rules, scanner, reports, CLI
   data/flutter_breaking_changes.json  synced snapshot of the official index
-  rules/flutter.json        28 curated rules linked to official guides
+  rules/flutter.json        30 curated rules linked to official guides
 examples/
   stale_flutter_app/        pinned 3.29.0; deprecated/removed usage, runnable tests
   too_new_flutter_app/      pinned 3.16.0; newer-docs usage, runnable tests

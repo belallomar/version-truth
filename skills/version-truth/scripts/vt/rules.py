@@ -29,6 +29,7 @@ class Rule:
     available_from: Version | None = None
     context: re.Pattern | None = None
     files: list[str] | None = None
+    match: str = "code"
 
     @property
     def docs_url(self) -> str:
@@ -115,6 +116,7 @@ def load_rules(path: Path) -> tuple[list[Rule], dict]:
                 available_from=available_from,
                 context=context,
                 files=files,
+                match=raw.get("match", "code"),
             )
         )
     return rules, data

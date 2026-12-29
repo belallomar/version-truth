@@ -5,7 +5,7 @@ the Flutter version they are pinned to, and both are used by the Python tests
 and by `tests/flutter_smoke.py`.
 
 - `stale_flutter_app/` is pinned to Flutter **3.29.0** via `.fvmrc`. It calls
-  `describeEnum()` (removed in 3.47) and uses four APIs that are deprecated by
+  `describeEnum()` and other APIs and imports that are deprecated by
   3.50. On Flutter 3.50.4, `flutter analyze` and `flutter test` fail until the
   code is migrated.
 - `too_new_flutter_app/` is pinned to **3.16.0** and uses `WidgetState*`,
@@ -26,7 +26,7 @@ python skills/version-truth/scripts/version_truth.py plan --root examples/stale_
 python skills/version-truth/scripts/version_truth.py plan --root examples/too_new_flutter_app
 ```
 
-The first reports 1 blocker (`describeEnum`) and 4 warnings. The second reports
+The first reports no blockers and 9 warnings. The second reports
 4 unavailable blockers (`RadioGroup`, `WidgetState*`).
 
 ## Run the real Flutter checks

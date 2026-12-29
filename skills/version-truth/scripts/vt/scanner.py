@@ -122,7 +122,13 @@ def scan_project(
 
             hits: list[tuple[int, int, int]] = []
             for pattern in rule.compiled:
-                for match in pattern.finditer(scrubbed):
+                # Import paths live inside strings, so "directive" rules read the raw
+                # text and skip matches whose keyword was in a comment or string.
+                source = text if rule.match == "directive" else scrubbed
+                for match in pattern.finditer(source):
+                    keyword = match.start() + len(match[0]) - len(match[0].lstrip())
+                    if rule.match == "directive" and scrubbed[keyword].isspace():
+                        continue
                     line_no = bisect.bisect_right(line_starts, match.start())
                     column = match.start() - line_starts[line_no - 1] + 1
                     hits.append((line_no, column, match.start()))

@@ -5,14 +5,15 @@
   "source": "https://docs.flutter.dev/release/breaking-changes",
   "notes": "Curated, high-confidence API patterns linked to official Flutter migration guides. Version fields come from each guide's Timeline section or the release in which the index lists it.",
   "rules": [
+    {"id": "material-import", "kind": "lifecycle", "api": "package:flutter/material.dart", "guide": "material-ui-and-cupertino-ui", "title": "material.dart import deprecated; use material_ui", "deprecated_in": "3.50", "match": "directive", "patterns": ["^[ \\t]*(?:import|export)\\s+['\"]package:flutter/material\\.dart['\"]"], "fix": "Add the material_ui package and import package:material_ui/material_ui.dart instead."},
+    {"id": "cupertino-import", "kind": "lifecycle", "api": "package:flutter/cupertino.dart", "guide": "material-ui-and-cupertino-ui", "title": "cupertino.dart import deprecated; use cupertino_ui", "deprecated_in": "3.50", "match": "directive", "patterns": ["^[ \\t]*(?:import|export)\\s+['\"]package:flutter/cupertino\\.dart['\"]"], "fix": "Add the cupertino_ui package and import package:cupertino_ui/cupertino_ui.dart instead."},
     {
       "id": "describe-enum",
       "kind": "lifecycle",
       "api": "describeEnum()",
       "guide": "remove-describeEnum",
-      "title": "describeEnum() removed; use Enum.name",
+      "title": "describeEnum() deprecated; use Enum.name",
       "deprecated_in": "3.16",
-      "removed_in": "3.47",
       "patterns": ["\\bdescribeEnum\\s*\\("],
       "fix": "Replace `describeEnum(value)` with `value.name`."
     },

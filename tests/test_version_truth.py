@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import dataclasses
 import json
 import shutil
 import sys
@@ -200,7 +201,8 @@ class IndexTests(unittest.TestCase):
         for rule in rules:
             self.assertIn(rule.guide, guides, f"{rule.id} points to unknown guide {rule.guide}")
         self.assertGreaterEqual(len(rules), 25)
-        self.assertTrue(any(rule.id == "describe-enum" and rule.removed_in == Version.parse("3.47.0") for rule in rules))
+        # Flutter 3.50.4 source still defines describeEnum(): deprecated, not removed.
+        self.assertTrue(any(rule.id == "describe-enum" and rule.removed_in is None for rule in rules))
         self.assertEqual(meta["framework"], "flutter")
 
     def test_sync_over_local_http(self):
@@ -235,7 +237,7 @@ class RuleTests(unittest.TestCase):
         cls.by_id = {rule.id: rule for rule in cls.rules}
 
     def test_evaluate_lifecycle_boundaries(self):
-        describe = self.by_id["describe-enum"]
+        describe = dataclasses.replace(self.by_id["describe-enum"], removed_in=Version.parse("3.47.0"))
         self.assertIsNone(evaluate_rule(describe, Version.parse("3.13.0"), Version.parse("3.13.0")))
         self.assertEqual(
             evaluate_rule(describe, Version.parse("3.16.0"), Version.parse("3.29.0"))[0], "deprecated"
@@ -366,7 +368,7 @@ class RuleTests(unittest.TestCase):
             self.assertEqual([f["line"] for f in result["findings"]], [1, 6])
             self.assertEqual(result["suppressed"], 1)
             self.assertEqual(len(result["ignore_warnings"]), 2)
-            self.assertTrue(all(f["severity"] == "upgrade-blocker" for f in result["findings"]))
+            self.assertTrue(all(f["severity"] == "deprecated" for f in result["findings"]))
             self.assertEqual(result["files_scanned"], 1)
             self.assertEqual(len(result["file_hashes"]["lib/main.dart"]), 64)
 
@@ -528,6 +530,18 @@ class RuleTests(unittest.TestCase):
             self.assertNotIn("lib/main.g.dart", report["files"])
 
 
+BLOCKER = "\nfinal tooNew = OverlayChildLocation.rootOverlay;\n"
+
+
+def add_blocker(root):
+    main = root / "lib" / "main.dart"
+    main.write_text(main.read_text(encoding="utf-8") + BLOCKER, encoding="utf-8")
+
+
+def drop_blocker(path):
+    path.write_text(path.read_text(encoding="utf-8").replace(BLOCKER, ""), encoding="utf-8")
+
+
 class EndToEndTests(unittest.TestCase):
     def test_plan_on_stale_example(self):
         report = build_plan(EXAMPLES / "stale_flutter_app", target_arg="3.50.0")
@@ -542,19 +556,20 @@ class EndToEndTests(unittest.TestCase):
             got,
             [
                 ("button-bar", "deprecated", 8),
-                ("describe-enum", "upgrade-blocker", 8),
+                ("describe-enum", "deprecated", 8),
                 ("dialog-background-color", "deprecated", 6),
                 ("indicator-color", "upgrade-impact", 4),
+                *[("material-import", "upgrade-impact", 1)] * 4,
                 ("text-scale-factor", "deprecated", 12),
             ],
         )
-        self.assertEqual(report["summary"]["blockers"], 1)
-        self.assertEqual(report["summary"]["warnings"], 4)
+        self.assertEqual(report["summary"]["blockers"], 0)
+        self.assertEqual(report["summary"]["warnings"], 9)
         self.assertEqual(report["warnings"], [])
         markdown = render_plan_md(report)
         self.assertIn("Pinned: Flutter 3.29.0", markdown)
-        self.assertIn("## Blockers (1)", markdown)
-        self.assertIn("describeEnum() removed; use Enum.name", markdown)
+        self.assertIn("## Blockers (0)", markdown)
+        self.assertIn("describeEnum() deprecated; use Enum.name", markdown)
         self.assertIn("### Flutter 3.47.0 (3)", markdown)
 
     def test_default_plan_uses_pin_as_target(self):
@@ -584,13 +599,14 @@ class EndToEndTests(unittest.TestCase):
             root = Path(tmp) / "app"
             shutil.copytree(EXAMPLES / "stale_flutter_app", root)
             before = Path(tmp) / "before.json"
+            add_blocker(root)
             code, out, err = run_cli(
                 ["plan", "--root", str(root), "--target", "3.50.0", "--json", "--out", str(before)]
             )
             self.assertEqual(code, 0, err)
             baseline = json.loads(out)
             self.assertEqual(baseline["kind"], "plan")
-            self.assertEqual(len(json.loads(before.read_text(encoding="utf-8"))["findings"]), 5)
+            self.assertEqual(len(json.loads(before.read_text(encoding="utf-8"))["findings"]), 10)
 
             # Before the fix: the one blocker is unresolved; a passing check is still recorded.
             code, out, err = run_cli(
@@ -612,11 +628,11 @@ class EndToEndTests(unittest.TestCase):
             self.assertEqual(report["summary"]["new_blockers"], 0)
             self.assertEqual(report["summary"]["checks_passed"], 1)
             self.assertEqual(report["summary"]["checks_failed"], 0)
-            self.assertEqual(report["summary"]["out_of_scope_warnings"], 4)
+            self.assertEqual(report["summary"]["out_of_scope_warnings"], 9)
 
             # Fix describeEnum and verify again: passes with a real check.
             main = root / "lib" / "main.dart"
-            main.write_text(main.read_text(encoding="utf-8").replace("return describeEnum(theme);", "return theme.name;"), encoding="utf-8")
+            drop_blocker(main)
             code, out, err = run_cli(
                 [
                     "verify",
@@ -636,8 +652,8 @@ class EndToEndTests(unittest.TestCase):
             self.assertEqual(report["summary"]["resolved_blockers"], 1)
             self.assertEqual(report["summary"]["unresolved_blockers"], 0)
             self.assertEqual(report["summary"]["new_blockers"], 0)
-            self.assertEqual(report["summary"]["unresolved_warnings"], 0)
-            self.assertEqual(report["summary"]["out_of_scope_warnings"], 4)
+            self.assertEqual(report["summary"]["unresolved_warnings"], 2)
+            self.assertEqual(report["summary"]["out_of_scope_warnings"], 7)
             self.assertEqual(report["checks"][0]["exit_code"], 0)
             self.assertIn("fixture-analyzer: no issues", report["checks"][0]["output_tail"])
             md = render_verify_md(report)
@@ -678,6 +694,7 @@ class EndToEndTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "app"
             shutil.copytree(EXAMPLES / "stale_flutter_app", root)
+            add_blocker(root)
             report = build_verify(root, target_arg="3.50.0")
             self.assertFalse(report["passed"])
             self.assertEqual(report["summary"]["unresolved_blockers"], 1)
@@ -686,6 +703,7 @@ class EndToEndTests(unittest.TestCase):
                 ["lib/main.dart", "lib/settings.dart", "lib/theme.dart", "test/app_test.dart"],
             )
 
+            drop_blocker(root / "lib" / "main.dart")
             current = build_verify(root)  # target = pinned, no blockers
             self.assertTrue(current["passed"])
             strict = build_verify(root, strict=True)
@@ -697,10 +715,11 @@ class EndToEndTests(unittest.TestCase):
             root = Path(tmp) / "app"
             shutil.copytree(EXAMPLES / "stale_flutter_app", root)
             before = Path(tmp) / "before.json"
+            add_blocker(root)
             build_plan(root, target_arg="3.50.0")  # ensure plan works before writing baseline
             run_cli(["plan", "--root", str(root), "--target", "3.50.0", "--json", "--out", str(before)])
             main = root / "lib" / "main.dart"
-            main.write_text(main.read_text(encoding="utf-8").replace("describeEnum(theme)", "theme.name"), encoding="utf-8")
+            drop_blocker(main)
             write(root / ".fvmrc", '{"flutter": "3.50.0"}')
             write(root / "pubspec.yaml", 'name: x\nenvironment:\n  flutter: ">=3.50.0 <4.0.0"\n')
             report = build_verify(root, before_path=before)
