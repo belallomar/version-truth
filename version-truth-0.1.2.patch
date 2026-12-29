@@ -1,0 +1,77 @@
+diff --git a/README.md b/README.md
+index 7ef34c3..275cf7d 100644
+--- a/README.md
++++ b/README.md
+@@ -18,7 +18,7 @@ version gap, and flags both kinds of drift:
+ It plans before edits, then verifies after edits and can run the project's
+ real analyzer and tests as part of the gate.
+ 
+-Status: v0.1.1, Flutter-first. The bundled index covers Flutter 3.50 docs
++Status: v0.1.2, Flutter-first. The bundled index covers Flutter 3.50 docs
+ (25 releases, 182 guides, synced 2026-12-28) and the rule pack has 30 checks.
+ Both examples are checked with the real Flutter 3.50.4 toolchain; see
+ [Real Flutter checks](#real-flutter-checks).
+@@ -45,9 +45,6 @@ On a real app, add `--check "flutter analyze" --check "flutter test"` to
+ 
+ ## Real Flutter checks
+ 
+-The transcript below was recorded with v0.1.1. Its blocker counts predate the
+-correction that `describeEnum` is deprecated, not removed.
+-
+ `tests/flutter_smoke.py` copies both examples to a temporary directory and runs
+ real Flutter 3.50.4 (Dart 3.14.4) on them. It skips with exit `0` when Flutter
+ is not on `PATH`. A cold pub cache takes a couple of minutes; the output below
+@@ -58,8 +55,8 @@ $ python tests/flutter_smoke.py
+ Flutter: Flutter 3.50.4 • channel stable • https://github.com/flutter/flutter.git
+ too_new_flutter_app: flutter analyze -> exit 0; No issues found! (ran in 6.4s)
+ too_new_flutter_app: flutter test -> exit 0; 00:00 +2: All tests passed!
+-stale_flutter_app: baseline 3.29.0 -> 3.50.0: 1 blocker(s), 4 warning(s)
+-stale_flutter_app: before migration, verify -> exit 1; unresolved blockers=1; checks failed=2
++stale_flutter_app: baseline 3.29.0 -> 3.50.0: 0 blocker(s), 9 warning(s)
++stale_flutter_app: before migration, verify -> exit 1; unresolved blockers=0; checks failed=2
+ stale_flutter_app: after migration, verify -> exit 0; changed files=4; checks passed=2
+ Flutter smoke checks passed.
+ ```
+@@ -69,9 +66,8 @@ What that run shows:
+ - `too_new_flutter_app` is valid for 3.50.4 and fails on its 3.16.0 pin. It
+   analyzes with no issues and both widget tests pass on 3.50.4.
+ - `stale_flutter_app` starts with the 3.29.0 pin. On 3.50.4, both
+-  `flutter analyze` and `flutter test` exit `1`, so `verify` fails with one
+-  unresolved blocker and two failed checks even though only one regex finding
+-  is a blocker.
++  `flutter analyze` and `flutter test` exit `1`, so `verify` fails on the two
++  failed checks, even though the regex rules report no blockers.
+ - The script then applies the migration from the official guides:
+   `describeEnum` to `.name`, `ButtonBar` to `OverflowBar`,
+   `dialogBackgroundColor` to `DialogThemeData`,
+@@ -87,7 +83,7 @@ Two details worth knowing:
+ - Flutter 3.50 deprecates the `material.dart` and `cupertino.dart` libraries
+   in favor of `material_ui` and `cupertino_ui`; both now have rules.
+ - Fixing only `describeEnum` is not enough for a real 3.50.4 build: the
+-  analyzer still reports the four deprecated APIs until those are migrated too.
++  analyzer still reports other deprecated APIs and imports until those are migrated too.
+   The baseline warnings stay warnings in `version-truth` unless `--strict` is
+   used, but `flutter analyze` exits non-zero on them.
+ 
+@@ -328,7 +324,7 @@ test on Ubuntu with Flutter 3.50.4. It lives in `ci/` rather than
+   regex scan as a green build: pass the project's real `flutter analyze` and
+   `flutter test` to `verify` so their exit codes are part of the gate.
+ - **Flutter only, for now.** The data model (index + rules + pin detection) is
+-  not Flutter-specific, but nothing else ships in v0.1.1.
++  not Flutter-specific, but nothing else ships in v0.1.2.
+ 
+ ## Why version drift?
+ 
+diff --git a/skills/version-truth/scripts/vt/__init__.py b/skills/version-truth/scripts/vt/__init__.py
+index e838856..6b42748 100644
+--- a/skills/version-truth/scripts/vt/__init__.py
++++ b/skills/version-truth/scripts/vt/__init__.py
+@@ -1,7 +1,7 @@
+ """version-truth internals. Standard library only."""
+ 
+ TOOL_NAME = "version-truth"
+-TOOL_VERSION = "0.1.1"
++TOOL_VERSION = "0.1.2"
+ SCHEMA_VERSION = 1
+ FRAMEWORK = "flutter"
+ INDEX_URL = "https://docs.flutter.dev/release/breaking-changes.md"
