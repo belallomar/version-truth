@@ -382,12 +382,14 @@ per-run numbers, transcripts, diffs, and limits are in
 - **The bundled data is a snapshot.** Flutter 3.50 was the latest indexed
   release when it was synced on 2026-12-28. Run `sync` before an upgrade if
   newer Flutter releases exist.
-- **Validated on one real Flutter SDK, not every pinned version.** The examples
-  were run with Flutter 3.50.4 (Dart 3.14.4). The "too new" and "upgrade
-  blocker" claims for older pins (3.16, 3.29) come from Flutter's official
-  breaking-change docs, not from running those older SDKs. Do not treat a green
-  regex scan as a green build: pass the project's real `flutter analyze` and
-  `flutter test` to `verify` so their exit codes are part of the gate.
+- **Validated on two real Flutter SDKs, not every pinned version.** The
+  examples were run with Flutter 3.50.4 (Dart 3.14.4), and the evaluation's
+  `radio_settings` task was graded on Flutter 3.16.0. The bundled
+  `too_new_flutter_app` example itself was not run on 3.16; its "too new" and
+  "upgrade blocker" findings for older pins come from Flutter's official
+  breaking-change docs. Do not treat a green regex scan as a green build: pass
+  the project's real `flutter analyze` and `flutter test` to `verify` so their
+  exit codes are part of the gate.
 - **Flutter only, for now.** The data model (index + rules + pin detection) is
   not Flutter-specific, but nothing else ships in v0.1.3.
 
