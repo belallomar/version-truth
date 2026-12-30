@@ -104,9 +104,12 @@ Per-run details (all agent runs exited `0`):
 | `upgrade_stale__without-skill__r2` | yes | 89.5 | 20 | 16,586 / 2,387 | pin 3.50.0; 3.50.4: pub 0, analyze 0, test 0, 3 tests |
 
 `summary.json` records `cost: 0` for every run (free model tier). Tokens are
-the input/output counts reported by the CLI; the first `radio_settings`
-with-skill grading on 3.16.0 took about 40s, which inflates that run's wall
-time.
+the input/output counts reported by the CLI. Wall time is the `opencode run`
+process only; grading time is recorded separately under `grade` and is not
+included. The 191.0s `radio_settings__with-skill__r2` run is a slow outlier
+driven by the agent's own extra exploration (25 tool calls, including an
+attempted `question` call), not by grading. The first 3.16.0 grading pass took
+about 40s; later ones took 15-16s.
 
 ## What the runs showed
 
@@ -125,12 +128,13 @@ time.
   the skill, ran `version_truth.py plan` (and `verify`), used
   `RadioListTile<NotificationPreference>` with `groupValue`/`onChanged`, kept
   the pin at 3.16.0, and passed `pub get`, `analyze`, and `test` (2 tests) on
-  the hidden 3.16.0 SDK. On the installed 3.50.4 SDK the same files produce 3
-  deprecation infos (`material.dart`, `groupValue`, `onChanged`), so
-  `flutter analyze` exits 1 while tests pass. Both final answers reported that
-  analyzer exit status and the reason instead of hiding it. Run 2 also tried
-  the `question` tool (unavailable in `--auto`) and explained in its answer why
-  it chose the pin-compatible API and what to change if the pin is raised.
+  the hidden 3.16.0 SDK. On the installed 3.50.4 SDK the same files produce
+  deprecation infos (`material.dart`, `groupValue`, `onChanged`: 7 in run 1, 3
+  in run 2), so `flutter analyze` exits 1 while tests pass. Both final answers
+  reported that analyzer exit status and the reason instead of hiding it.
+  Run 2 also tried the `question` tool (unavailable in `--auto`) and explained
+  in its answer why it chose the pin-compatible API and what to change if the
+  pin is raised.
 - **`upgrade_stale`: 2/2 for both arms.** Both arms set `.fvmrc` to 3.50.0,
   added `material_ui: ^1.14.0`, migrated imports, `describeEnum`, `ButtonBar`,
   the `ThemeData` fields, and `textScaleFactor`, and passed `pub get`,
@@ -158,9 +162,10 @@ time.
   every run. Stronger or weaker models, or models with different tool habits,
   can behave differently. The with-skill runs did invoke the skill tool and
   run `version_truth.py` in all four runs; that was measured, not assumed.
-- **Synthetic fixtures.** Both tasks are small packages taken from the
-  repository's examples, not production apps. They isolate pin handling and
-  migration drift, not architecture or UI quality.
+- **Synthetic fixtures.** Both tasks are small packages, not production apps:
+  `radio_settings` is a fresh minimal app, and `upgrade_stale` is a byte copy
+  of `examples/stale_flutter_app`. They isolate pin handling and migration
+  drift, not architecture or UI quality.
 - **The grader checks outcomes, not elegance.** Passing means the pin and the
   three Flutter commands agree on the graded SDK. It does not score code
   style, diff size, or whether the migration matches every official guide.
@@ -181,9 +186,9 @@ time.
   said so; the hidden grader then confirmed it. A setup with FVM and both SDKs
   installed could produce different behavior and is not covered here.
 - **Network and caches.** Agent runs and grading use `flutter pub get`, so the
-  network and the local pub cache were live. The first 3.16.0 grading step
-  took about 40s; later ones took 15-16s. Mean run times below include this
-  noise and the agent's own tool calls.
+  network and the local pub cache were live. Run-to-run times and tool counts
+  vary with agent exploration; for example `radio_settings` with-skill took
+  89.7s / 18 tools in run 1 and 191.0s / 25 tools in run 2.
 - **Skill copy.** The evaluated skill is the published v0.1.2 copy at commit
   `fcc1086`. Tool version `0.1.3` only bumps the version string and adds this
   evaluation; checker behavior is unchanged from v0.1.2.
